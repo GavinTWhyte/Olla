@@ -1,0 +1,18 @@
+# Olla
+
+Quick, nutritious recipes with step-by-step cooking, a weekly lunch and dinner plan, and the shopping list to go with it. Mostly Peruvian, Italian and French, with plenty of beans and lentils.
+
+Site: https://gavintwhyte.github.io/olla/
+
+## Your data
+
+Settings, family targets, notes, favourites and recipes you add are saved in your own browser. There is no account, no analytics and no server, and the page's security policy blocks it from contacting other sites. Clearing your browser data erases everything, so use **You → Backup** first if you want to keep it or move it to another phone.
+
+## Good to know
+
+- Protein and calorie figures are estimates, not medical or dietary advice.
+- Dishes marked "to try" have not been cooked and checked yet.
+- Swaps for intolerances are a starting point. If it's an allergy, check every label.
+- Supermarket prices were read online in Ireland on 29 December 2026 and will have changed.
+
+The whole site is one file, `index.html`. It also works offline once opened.

@@ -1,0 +1,853 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'self'; style-src 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; connect-src 'self'; form-action 'none'; base-uri 'none'">
+<meta name="description" content="Quick, nutritious recipes, a weekly lunch and dinner plan and the shopping list to go with it. Your settings stay in your browser.">
+<meta name="theme-color" content="#f7f3ea">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<title>Olla · recipes and the week</title>
+<style>
+:root{--bg:#f7f3ea;--card:#fffdf8;--ink:#211d19;--mute:#726a60;--line:#e6ded0;--acc:#b9502f;--acc-ink:#fff;--soft:#efe8da;--serif:"Iowan Old Style","Palatino Linotype",Georgia,serif;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#1b1917;--card:#272421;--ink:#f4efe6;--mute:#aca397;--line:#3d3833;--acc:#e07a52;--acc-ink:#1b1917;--soft:#332f2a;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#1b1917;--card:#272421;--ink:#f4efe6;--mute:#aca397;--line:#3d3833;--acc:#e07a52;--acc-ink:#1b1917;--soft:#332f2a;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-tap-highlight-color:transparent}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer;border:1px solid var(--line);background:var(--card);border-radius:14px;padding:9px 14px}
+button:disabled{opacity:.45}button.primary{background:var(--acc);border-color:var(--acc);color:var(--acc-ink);font-weight:600}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+img{display:block;max-width:100%}
+#view{max-width:620px;margin:0 auto;padding:calc(env(safe-area-inset-top,0px) + 14px) 16px calc(env(safe-area-inset-bottom,0px) + 110px)}
+h1,h2,h3{font-family:var(--serif);font-weight:500;margin:0}h1{font-size:34px;padding:4px 0 14px}
+.sec{font-size:20px;margin:26px 0 10px}.mute{color:var(--mute);font-size:14px}.center{text-align:center}
+.dock{position:fixed;left:0;right:0;bottom:0;display:flex;gap:10px;justify-content:center;padding:10px 14px calc(env(safe-area-inset-bottom,0px) + 10px);background:var(--card);border-top:1px solid var(--line);z-index:5}
+.dock.nav button{flex:1;max-width:140px;border:0;background:none;color:var(--mute);font-weight:600}.dock.nav button[aria-selected=true]{background:var(--soft);color:var(--ink)}
+.big{font-size:18px;padding:15px 20px;border-radius:18px}.grow{flex:1;max-width:460px}.wide{width:100%}
+.hero{position:relative;border-radius:26px;overflow:hidden;box-shadow:0 10px 30px rgb(40 20 5/.2)}.hero img{width:100%;aspect-ratio:1}
+.heroText{position:absolute;inset:auto 0 0;padding:60px 20px 18px;color:#fff;background:linear-gradient(transparent,rgb(15 8 2/.88))}.heroText h2{font-size:30px;line-height:1.15;margin:2px 0 4px}.heroText span{font-size:14px;opacity:.92}
+.actions{display:flex;gap:10px;margin:14px 0}.actions>*{flex:1}
+.rail{display:grid;grid-auto-flow:column;grid-auto-columns:42%;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}.rail>*{scroll-snap-align:start;min-width:0}
+.mini,.tile{border:0;background:none;padding:0;text-align:left;display:flex;flex-direction:column;gap:3px;justify-content:flex-start}
+.mini img,.tile img{width:100%;aspect-ratio:1;border-radius:18px}.mini b,.tile b{font:500 16px/1.25 var(--serif)}.mini small,.tile small{color:var(--mute);font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 12px;margin-top:6px}@media(min-width:560px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+input[type=search],input[type=text],select{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;min-width:0}input[type=search]{width:100%}
+.pills{display:flex;gap:8px;flex-wrap:wrap;padding:10px 0}.pills.scroll{flex-wrap:nowrap;overflow-x:auto}.pills button{white-space:nowrap;border-radius:99px;font-size:14px;padding:6px 14px}
+[aria-pressed=true]{background:var(--ink)!important;border-color:var(--ink)!important;color:var(--bg)!important}
+.weeknav{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.opts{margin-top:10px}.opts summary{cursor:pointer;color:var(--mute);text-align:center}.opts label{display:flex;gap:8px;align-items:center;margin-top:10px}.opts>button{margin-top:6px}
+.meal{display:flex;gap:10px;align-items:center;background:var(--card);border-radius:18px;padding:8px;margin-bottom:8px;border:1px solid var(--line)}.meal img{width:72px;height:72px;border-radius:12px}
+.meal .name{flex:1;min-width:0;border:0;background:none;text-align:left;padding:0}.meal small{display:block;color:var(--mute);font-size:12px}.meal b{font:500 16px/1.25 var(--serif)}
+.meal.empty{width:100%;justify-content:center;border-style:dashed;color:var(--mute)}.round{width:40px;height:40px;padding:0;border-radius:50%;flex:none;font-size:18px}
+.sel{display:flex;gap:8px;align-items:center;justify-content:center}#add{display:flex;gap:8px;margin-top:12px}#add input{flex:1}textarea{width:100%;margin-top:8px}
+.list{background:var(--card);border:1px solid var(--line);border-radius:18px}.item{display:flex;gap:14px;align-items:center;padding:14px;border-top:1px solid var(--line)}.item:first-child{border:0}.item input{width:24px;height:24px;accent-color:var(--acc)}.item span{flex:1}.item.done{opacity:.45;text-decoration:line-through}
+.top{position:relative;margin:0 0 14px}.banner{width:100%;height:240px;object-fit:cover;border-radius:24px}.back{position:absolute;left:12px;top:12px;font-size:24px;line-height:1}
+.recipe h2{font-size:29px;line-height:1.15}.stepper{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:99px;padding:4px;margin:6px 0 12px}.stepper button{width:38px;height:38px;border-radius:50%;padding:0;border:0;background:var(--soft);font-size:20px}.stepper span{min-width:96px;text-align:center}
+.swaps{background:var(--soft);border-radius:14px;padding:10px 14px;font-size:14px}
+.get summary{cursor:pointer;font-weight:600;padding:8px 0}.ings{list-style:none;margin:0;padding:0 14px;background:var(--card);border:1px solid var(--line);border-radius:18px}.ings li{display:grid;grid-template-columns:84px 1fr;gap:12px;padding:11px 0;border-top:1px solid var(--line);cursor:pointer}.ings li:first-child{border:0}.ings b{text-align:right}.ings li.done{opacity:.4;text-decoration:line-through}
+.method{list-style:none;margin:0;padding:0}.method li{display:flex;gap:14px;background:var(--card);border:2px solid var(--line);border-radius:20px;padding:16px;margin-bottom:12px}.method p{margin:0;font-size:19px;line-height:1.45}
+.num{flex:none;width:30px;height:30px;border-radius:50%;background:var(--soft);display:grid;place-items:center;font-weight:700;font-size:14px}
+.chiprow{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.chip{background:var(--soft);border-radius:99px;padding:3px 11px;font-size:15px}
+.timer{margin-top:12px;font-weight:600}
+.cooking .top .banner{display:none}.cooking .top{height:46px;margin:0}.cooking .back{left:0;top:0}
+.cooking .stepper,.cooking .addto{display:none}.cooking h2{font-size:21px}
+.cooking .method li{cursor:pointer}.cooking .method li.on{border-color:var(--acc);box-shadow:0 8px 24px rgb(40 20 5/.14)}.cooking .method li.on p{font-size:25px}.cooking .method li.on .num{background:var(--acc);color:var(--acc-ink)}.cooking .method li.past{opacity:.45}
+.cooking .method{padding-bottom:80px}
+.shops{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.shops div{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:10px 4px;text-align:center;display:flex;flex-direction:column}.shops b{font:600 20px var(--serif);font-variant-numeric:tabular-nums}.shops small{color:var(--mute);font-size:12px}.shops .win{border-color:var(--acc)}.shops .win b{color:var(--acc)}
+.pt{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px;font-variant-numeric:tabular-nums}.pt td,.pt th{padding:5px 3px;border-top:1px solid var(--line);text-align:right}.pt td:first-child{text-align:left}.pt .low{font-weight:700;color:var(--acc)}
+.lead{margin:12px 0 -4px}.photo{display:block;text-align:center;background:var(--card);border:2px dashed var(--acc);color:var(--acc);font-weight:600;cursor:pointer;margin-bottom:8px}.idea p,.idea li{font-size:17px}
+.addto{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+#timers{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 90px);display:flex;gap:8px;justify-content:center;flex-wrap:wrap;z-index:6;pointer-events:none}#timers button{pointer-events:auto;background:var(--ink);color:var(--bg);font:600 22px system-ui;font-variant-numeric:tabular-nums;box-shadow:0 6px 18px rgb(0 0 0/.25)}#timers small{font-size:12px;opacity:.75}#timers .due{background:var(--acc);color:var(--acc-ink)}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+[hidden]{display:none!important}
+.fuel{background:color-mix(in srgb,currentColor 6%,transparent);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.fuel p{margin:0}.fuel select,.fuel input{width:100%;font-size:16px;min-height:44px}
+.bar span{display:flex;justify-content:space-between;font-size:14px}.bar em{font-style:normal}
+.bar i{display:block;height:10px;border-radius:6px;background:color-mix(in srgb,currentColor 15%,transparent);overflow:hidden}.bar s{display:block;height:100%;background:#4f8a5b}
+.ate{text-align:left}#own{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.person{border:1px solid color-mix(in srgb,currentColor 18%,transparent);border-radius:16px;display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:14px;margin:0 0 14px}
+.person label{display:flex;flex-direction:column;font-size:13px;gap:4px;min-width:0}.person input,.person select{font-size:16px;min-height:44px;width:100%;min-width:0}
+.person .check{flex-direction:row;align-items:center;grid-column:1/-1}.person .check input{width:24px;min-height:24px}.person .tg{grid-column:1/-1;margin:0}
+.boost{border-left:4px solid #4f8a5b;padding-left:10px}
+.dock.nav{gap:2px;padding-left:4px;padding-right:4px}.dock.nav button{flex:1 1 0;min-width:0;padding-left:0;padding-right:0;font-size:14px}
+.person input{border-radius:12px}
+.row{display:flex;gap:8px}.row input{flex:1}
+.split{display:flex;justify-content:space-between;align-items:center}.split h1{padding-bottom:10px}
+.facts{display:grid;grid-template-columns:repeat(3,1fr);background:var(--card);border:1px solid var(--line);border-radius:18px;margin:12px 0;text-align:center;padding:12px 0}.facts div+div{border-left:1px solid var(--line)}.facts b{display:block;font:500 23px/1.2 var(--serif)}.facts small{color:var(--mute)}
+.favb{position:absolute;right:12px;top:12px;font-size:20px}.cooking .favb,.cooking .facts,.cooking .boost{display:none}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:0 14px}.line{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:58px}.card .line+.line{border-top:1px solid var(--line)}.line select,.line input[type=text]{max-width:55%}.line input[type=checkbox]{width:24px;height:24px;accent-color:var(--acc);flex:none}
+.field{display:flex;flex-direction:column;gap:6px;font-size:14px}.field input,.field textarea,.form input,.form select{font-size:16px;width:100%}
+textarea,.form input[type=number],#restore{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;font-size:16px}
+.person input[type=number]{background:var(--card);border:1px solid var(--line);padding:10px 12px}
+#own input[type=number]{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.form{display:flex;flex-direction:column;gap:14px}.form label{display:flex;flex-direction:column;gap:6px;font-size:14px;min-width:0}.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.ownrow{display:block;width:100%;text-align:left;margin-bottom:8px;min-height:48px}.intro{font-size:19px;margin:0 0 4px}.filebtn{display:block;font-size:14px;margin:8px 0}.filebtn input{display:block;margin-top:6px;max-width:100%}
+.block .sec{margin-top:30px}.block>.mute{margin:0 0 8px}.meal .name small+b{margin:1px 0}
+.pills button{min-height:38px}.pills.scroll{scrollbar-width:none}
+.opts label.line{min-height:44px}
+@media(min-width:900px){body[data-screen=book] #view{max-width:1040px}body[data-screen=book] .grid{grid-template-columns:repeat(5,minmax(0,1fr))}}
+</style></head><body>
+<main id="view"></main>
+<div id="timers" aria-live="polite"></div>
+<nav id="dock" class="dock"></nav>
+<script>
+const RECIPES=[{"id": "bean_chicken_bowls", "n": "Chicken and black bean bowls", "t": 40, "k": 709, "p": 58, "f": 18, "ing": [["Chicken breast", 500, "Meat & poultry"], ["Black beans (tin, drained)", 400, "Cupboard"], ["Brown rice", 150, "Cupboard"], ["Peppers", 200, "Fruit & veg"], ["Sweetcorn (frozen)", 150, "Frozen"], ["Avocado", 150, "Fruit & veg"], ["Greek yogurt", 150, "Dairy & eggs"], ["Lime", 50, "Fruit & veg"], ["Tomatoes", 60, "Fruit & veg"], ["Cumin", 3, "Check the cupboard"], ["Smoked paprika", 3, "Check the cupboard"], ["Olive oil", 10, "Check the cupboard"]], "steps": ["Boil the rice in plenty of water for 25-30 min until tender, then drain.", "Rub the chicken with a little oil, cumin, paprika and a pinch of salt.", "Fry over a medium heat for 6-7 min a side until there is no pink in the thickest part. Rest it, then slice.", "Fry the peppers in the same pan for 4 min. Add the black beans and sweetcorn and warm through for 3 min.", "Fill bowls with rice, beans, chicken, {t:diced tomato, }avocado and yogurt. Squeeze over the lime."], "note": "With rice already cooked, this takes 20 minutes.", "src": "try", "c": ""}, {"id": "beans_seabass", "n": "Butter beans with sea bass", "t": 20, "k": 560, "p": 40, "f": 13, "ing": [["Sea bass fillets", 480, "Fish counter"], ["Butter beans (jar)", 480, "Cupboard"], ["Mixed salad leaves", 200, "Fruit & veg"], ["Cherry tomatoes", 60, "Fruit & veg"], ["Garlic", 3, "Fruit & veg"], ["Lime", 50, "Fruit & veg"], ["Olive oil", 20, "Cupboard"]], "steps": ["Warm {g:the garlic in }the olive oil over a low heat for 1 min. Add the butter beans{t:, halved tomatoes} and {v:100:ml} water; bubble gently for 5 min until saucy.", "Stir in the mixed leaves until they wilt, then add half the lime and some salt.", "Pat the fish dry and season. Fry skin side down in a hot pan for 3-4 min, pressing it flat, until the skin is crisp.", "Turn for 1 min until the flesh is opaque and flakes. Serve on the beans with the rest of the lime."], "note": "", "src": "tested", "c": ""}, {"id": "beef_stew", "n": "Chicken and white bean stew", "t": 60, "k": 667, "p": 55, "f": 17, "ing": [["Chicken thighs", 450, "Meat & poultry"], ["Chicken legs (bone-in)", 300, "Meat & poultry"], ["Cannellini beans (tin, drained)", 240, "Cupboard"], ["Potatoes", 500, "Fruit & veg"], ["Carrots", 300, "Fruit & veg"], ["Parsnips", 200, "Fruit & veg"], ["Celery", 150, "Fruit & veg"], ["Tomatoes", 60, "Fruit & veg"], ["Onions", 150, "Fruit & veg"]], "steps": ["Brown the chicken thighs and legs in a large pot for 8 min, then lift them out.", "Soften the onions, celery, carrots and parsnips in the same pot for 8 min.", "Return the chicken with the potatoes in chunks{t:, the tomatoes} and {v:1000:ml} water. Bring to a simmer.", "Cover and simmer for 40 min, adding the cannellini beans for the last 10 min.", "Lift out the legs, pull the meat from the bones and stir it back in. Check there is no pink left, then season."], "note": "Freezes well for up to three months.", "src": "tested", "c": ""}, {"id": "burgers", "n": "Turkey burgers with oven wedges", "t": 45, "k": 821, "p": 55, "f": 8, "ing": [["Turkey mince", 550, "Meat & poultry"], ["Sourdough buns", 240, "Bakery"], ["Potatoes", 700, "Fruit & veg"], ["Mozzarella", 90, "Dairy & eggs"], ["Lettuce", 80, "Fruit & veg"], ["Tomatoes", 60, "Fruit & veg"], ["Eggs", 55, "Dairy & eggs"], ["Olive oil", 15, "Cupboard"]], "steps": ["Heat the oven to 220\u00b0C. Cut the potatoes into wedges, toss with the oil and roast for 35 min, turning once.", "Mix the turkey mince with the egg and a pinch of salt. Shape into one thick patty per person.", "Fry or grill the patties for 7-8 min a side until cooked through, with clear juices and no pink.", "Lay the mozzarella on top, cover for 1 min to melt, and toast the buns.", "Build with lettuce{t: and sliced tomato}; serve with the wedges."], "note": "", "src": "tested", "c": ""}, {"id": "chicken_ciabatta", "n": "Hot chicken ciabatta", "t": 25, "k": 600, "p": 40, "f": 5, "ing": [["Chicken breast", 450, "Meat & poultry"], ["Ciabatta", 300, "Bakery"], ["Mozzarella", 125, "Dairy & eggs"], ["Peppers", 200, "Fruit & veg"], ["Mixed salad leaves", 60, "Fruit & veg"], ["Olive oil", 10, "Check the cupboard"]], "steps": ["Halve the chicken breasts flat so they cook quickly; oil and season them.", "Grill or griddle the chicken and peppers for 5-6 min a side until the chicken has no pink in the middle.", "Slice both and pile into the ciabatta with the mozzarella.", "Toast in a hot pan, pressed down, for 2 min a side until the cheese melts. Tuck in the leaves and serve."], "note": "", "src": "tested", "c": "Italian"}, {"id": "chicken_sweet_potato_greens", "n": "Roast chicken, sweet potato, broccoli and carrots", "t": 45, "k": 690, "p": 58, "f": 11, "ing": [["Chicken breast", 450, "Meat & poultry"], ["Chicken legs (bone-in)", 400, "Meat & poultry"], ["Sweet potatoes", 600, "Fruit & veg"], ["Broccoli", 300, "Fruit & veg"], ["Carrots", 300, "Fruit & veg"], ["Olive oil", 10, "Cupboard"]], "steps": ["Heat the oven to 200\u00b0C. Season the legs and roast for 40-45 min, with the sweet potato wedges and oil on the same tray.", "Season the breasts and add them after 20 min, for the last 22-25 min.", "Boil the carrots for 8 min, adding the broccoli for the last 4 min. Drain.", "Check the chicken at the bone and thickest part: 74\u00b0C, or clear juices and no pink. Rest for 5 min, slice and serve."], "note": "Leftover breast is good cold the next day.", "src": "tested", "c": ""}, {"id": "edamame_stirfry", "n": "Chicken and edamame stir-fry", "t": 35, "k": 596, "p": 58, "f": 11, "ing": [["Chicken breast", 500, "Meat & poultry"], ["Edamame (frozen)", 300, "Frozen"], ["Broccoli", 300, "Fruit & veg"], ["Peppers", 200, "Fruit & veg"], ["Brown rice", 150, "Cupboard"], ["Soy sauce", 30, "Cupboard"], ["Ginger", 10, "Fruit & veg"], ["Garlic", 3, "Fruit & veg"], ["Olive oil", 10, "Cupboard"]], "steps": ["Boil the rice for 25-30 min until tender, then drain.", "Slice the chicken thinly. Stir-fry in half the oil over a high heat for 6 min until cooked through, then lift out.", "Stir-fry the broccoli, peppers and edamame in the rest of the oil for 5 min. Add the ginger{g: and garlic} for the last minute.", "Return the chicken with the soy sauce, toss for 1 min and serve on the rice."], "note": "With rice already cooked, this takes 15 minutes.", "src": "try", "c": ""}, {"id": "hake_garbanzos", "n": "Hake with chickpeas and greens", "t": 30, "k": 531, "p": 48, "f": 13, "ing": [["Hake fillets", 480, "Fish counter"], ["Chickpeas (tin, drained)", 400, "Cupboard"], ["Mixed salad leaves", 200, "Fruit & veg"], ["Onions", 150, "Fruit & veg"], ["Garlic", 3, "Fruit & veg"], ["Smoked paprika", 5, "Cupboard"], ["Sourdough", 150, "Bakery"], ["Olive oil", 10, "Cupboard"], ["Peppers", 300, "Fruit & veg"]], "steps": ["Soften the onions and peppers in the oil for 8 min. Stir in the {g:garlic and }paprika for 1 min.", "Add the chickpeas and {v:150:ml} water; simmer for 8 min.", "Stir in the leaves. Season the hake, sit it on top, cover and cook for 7-8 min until it flakes easily.", "Serve with toasted sourdough for the juices."], "note": "Check the hake for bones before serving children.", "src": "try", "c": ""}, {"id": "omelette", "n": "Potato and chicken omelette", "t": 30, "k": 424, "p": 33, "f": 4, "ing": [["Eggs", 440, "Dairy & eggs"], ["Potatoes", 400, "Fruit & veg"], ["Chicken breast", 150, "Meat & poultry"], ["Mixed salad leaves", 100, "Fruit & veg"], ["Olive oil", 15, "Cupboard"]], "steps": ["Slice the potatoes thinly and boil for 6 min. Drain well.", "Fry the diced chicken in the oil for 6 min until cooked through. Add the potatoes and fry for 5 min until golden.", "Beat the eggs with a pinch of salt, pour over and cook on a low heat for 6-7 min until nearly set.", "Finish under a hot grill for 2-3 min until set. Cut into wedges and serve with the leaves."], "note": "Good cold in a lunchbox.", "src": "tested", "c": ""}, {"id": "piadina", "n": "Chicken and mushroom piadina", "t": 20, "k": 528, "p": 36, "f": 5, "ing": [["Piadina wraps", 300, "Bakery"], ["Chicken breast", 220, "Meat & poultry"], ["Mushrooms", 250, "Fruit & veg"], ["Mozzarella", 125, "Dairy & eggs"], ["Mixed salad leaves", 60, "Fruit & veg"], ["Peppers", 150, "Fruit & veg"], ["Olive oil", 10, "Check the cupboard"]], "steps": ["Slice the chicken thinly and fry over a high heat for 6 min until cooked through. Lift out.", "Fry the mushrooms and peppers in the same pan for 5 min until golden and dry.", "Lay chicken, vegetables and mozzarella over half of each piadina and fold.", "Toast in a dry pan for 2 min a side until crisp. Slip in the leaves."], "note": "", "src": "tested", "c": "Italian"}, {"id": "quinoa_aeropuerto", "n": "Quinoa aeropuerto", "t": 35, "k": 638, "p": 52, "f": 7, "ing": [["Quinoa", 200, "Cupboard"], ["Eggs", 330, "Dairy & eggs"], ["Chicken thighs", 400, "Meat & poultry"], ["Peppers", 150, "Fruit & veg"], ["Courgette", 200, "Fruit & veg"], ["Red onion", 80, "Fruit & veg"], ["Soy sauce", 20, "Cupboard"], ["Garlic", 3, "Fruit & veg"], ["Ginger", 5, "Fruit & veg"], ["Olive oil", 10, "Cupboard"]], "steps": ["Rinse the quinoa and simmer in {v:400:ml} water for 15 min. Spread on a tray to cool.", "Meanwhile fry the seasoned chicken thighs for 7-8 min a side until there is no pink. Rest and slice.", "Beat the eggs, scramble in a hot oiled wok and set aside.", "Stir-fry the onion, peppers and courgette for 4 min. Add the ginger{g: and garlic} for 1 min.", "Add the quinoa and soy sauce and fry for 3 min. Fold the egg back in and serve with the chicken."], "note": "With quinoa and chicken already cooked, this takes 15 minutes. Cold quinoa fries best.", "src": "tested", "c": "Peruvian"}, {"id": "roast_chicken", "n": "Roast chicken, sweet potato and greens", "t": 90, "k": 620, "p": 45, "f": 9, "ing": [["Whole chicken", 1000, "Meat & poultry"], ["Sweet potatoes", 600, "Fruit & veg"], ["Broccoli", 300, "Fruit & veg"], ["Green beans", 200, "Fruit & veg"], ["Lime", 50, "Fruit & veg"], ["Garlic", 3, "Fruit & veg"], ["Olive oil", 10, "Cupboard"]], "steps": ["Heat the oven to 200\u00b0C. Rub the chicken with oil, salt, half the lime{g: and the garlic}.", "Roast for 20 min per 500 g plus 20 min, so about 1 hour for 1 kg.", "Add the sweet potato wedges around it for the last 40 min.", "Check that the thigh juices run clear, or 74\u00b0C. Rest for 10 min while you steam the broccoli and green beans for 5 min."], "note": "Leftovers make a good lunch the next day.", "src": "tested", "c": ""}, {"id": "salmon_burrata", "n": "Salmon pasta with burrata", "t": 25, "k": 760, "p": 40, "f": 6, "ing": [["Salmon fillets", 450, "Fish counter"], ["Spaghetti", 270, "Cupboard"], ["Burrata", 150, "Dairy & eggs"], ["Cherry tomatoes", 60, "Fruit & veg"], ["Mixed salad leaves", 100, "Fruit & veg"], ["Basil", 10, "Fruit & veg"]], "steps": ["Heat the oven to 200\u00b0C. Roast the salmon{t: and tomatoes} for 12-14 min until it flakes.", "Boil the pasta; keep a mug of the water before draining.", "Flake the salmon into the pasta with the leaves{t:, tomatoes} and a splash of the water.", "Tear over the burrata and basil and serve straight away."], "note": "Check the salmon for bones as you flake it.", "src": "tested", "c": "Italian"}, {"id": "salmon_lentils", "n": "Salmon on puy lentils with beetroot", "t": 35, "k": 632, "p": 49, "f": 9, "ing": [["Salmon fillets", 450, "Fish counter"], ["Puy lentils (dry)", 150, "Cupboard"], ["Beetroot", 250, "Fruit & veg"], ["Mixed salad leaves", 150, "Fruit & veg"], ["Red onion", 150, "Fruit & veg"], ["Lime", 50, "Fruit & veg"], ["Feta", 60, "Dairy & eggs"], ["Olive oil", 10, "Cupboard"]], "steps": ["Simmer the lentils in plenty of water for 20-25 min until just tender. Drain.", "Heat the oven to 200\u00b0C. Roast the onion wedges for 10 min, add the salmon and roast 12-14 min more until it flakes.", "Dice the cooked beetroot. Toss with the warm lentils, leaves, lime and oil.", "Top with the salmon and crumble over the feta."], "note": "Use ready-cooked beetroot.", "src": "try", "c": "French"}, {"id": "salmon_quinoa", "n": "Salmon, quinoa and greens with egg", "t": 30, "k": 620, "p": 44, "f": 8, "ing": [["Salmon fillets", 450, "Fish counter"], ["Quinoa", 180, "Cupboard"], ["Eggs", 165, "Dairy & eggs"], ["Mixed salad leaves", 150, "Fruit & veg"], ["Broccoli", 250, "Fruit & veg"], ["Lime", 50, "Fruit & veg"]], "steps": ["Heat the oven to 200\u00b0C. Rinse the quinoa and simmer in {v:360:ml} water for 15 min, then rest it covered.", "Bake the salmon for 12-14 min until it flakes.", "Boil the eggs for 8 min, adding the broccoli for the last 4 min. Cool the eggs under the tap and peel.", "Fold the leaves through the quinoa. Top with salmon, broccoli and halved eggs; squeeze over the lime."], "note": "", "src": "tested", "c": ""}, {"id": "salmon_sweet_potato_tray", "n": "Salmon, sweet potato and broccoli tray bake", "t": 35, "k": 489, "p": 35, "f": 7, "ing": [["Salmon fillets", 450, "Fish counter"], ["Sweet potatoes", 400, "Fruit & veg"], ["Broccoli", 250, "Fruit & veg"], ["Lime", 50, "Fruit & veg"], ["Olive oil", 10, "Cupboard"]], "steps": ["Heat the oven to 210\u00b0C. Cut the sweet potatoes into 2 cm cubes, toss with the oil and roast for 15 min.", "Add the broccoli and salmon to the tray with slices of lime.", "Roast for 12-14 min more until the salmon flakes and the potato is soft."], "note": "Frozen salmon works if thawed in the fridge overnight.", "src": "try", "c": ""}, {"id": "saltado", "n": "Pollo saltado with peppers", "t": 45, "k": 724, "p": 48, "f": 10, "ing": [["Chicken thighs", 550, "Meat & poultry"], ["Red onion", 200, "Fruit & veg"], ["Tomatoes", 60, "Fruit & veg"], ["Peppers", 300, "Fruit & veg"], ["Brown rice", 200, "Cupboard"], ["Potatoes", 500, "Fruit & veg"], ["Soy sauce", 30, "Cupboard"], ["Coriander", 10, "Fruit & veg"], ["Olive oil", 20, "Cupboard"]], "steps": ["Heat the oven to 220\u00b0C. Cut the potatoes into chips, toss with half the oil and roast for 35 min.", "Boil the rice for 25-30 min until tender, then drain.", "Cut the chicken into strips. Fry in a very hot pan for 7-8 min until browned and cooked through. Lift out.", "Fry the onion and peppers in thick slices for 3 min so they keep some bite. {t:Add the tomatoes for 1 min.}", "Return the chicken with the soy sauce and a splash of vinegar. Scatter with coriander and serve with the chips and rice."], "note": "A chicken take on lomo saltado.", "src": "tested", "c": "Peruvian"}, {"id": "sunday_steak", "n": "Steak, potatoes & green beans", "t": 35, "k": 650, "p": 48, "f": 7, "ing": [["Steak (sirloin)", 600, "Meat & poultry"], ["Potatoes", 600, "Fruit & veg"], ["Green beans", 300, "Fruit & veg"], ["Garlic", 3, "Fruit & veg"], ["Olive oil", 10, "Cupboard"]], "steps": ["Take the steak out of the fridge 30 min ahead. Boil the potatoes for 15-20 min until tender.", "Pat the steak dry, oil and salt it. Sear in a very hot pan for 2-3 min a side for medium, longer if you like it well done.", "Rest the steak for 5 min.", "Steam the green beans for 5 min and toss with a little oil{g: and the garlic}. Slice the steak and serve."], "note": "For small children, cook their piece through and cut it small.", "src": "tested", "c": ""}, {"id": "superfood_salad", "n": "Superfood salad with chicken", "t": 30, "k": 560, "p": 38, "f": 12, "ing": [["Chicken breast", 500, "Meat & poultry"], ["Quinoa", 150, "Cupboard"], ["Beetroot", 250, "Fruit & veg"], ["Mixed salad leaves", 150, "Fruit & veg"], ["Feta", 100, "Dairy & eggs"], ["Almonds", 40, "Cupboard"], ["Blueberries", 125, "Fruit & veg"], ["Olive oil", 20, "Cupboard"], ["Lime", 40, "Fruit & veg"]], "steps": ["Rinse the quinoa, simmer in {v:300:ml} water for 15 min, then spread out to cool.", "Flatten the chicken, season and fry for 5-6 min a side until there is no pink. Rest and slice.", "Toast the almonds in a dry pan for 2 min, then chop.", "Toss the quinoa with diced beetroot, leaves, blueberries, lime and oil. Top with chicken, feta and almonds."], "note": "For under-fives, grind the almonds and halve the blueberries.", "src": "tested", "c": ""}, {"id": "sweet_potato_chicken", "n": "Baked sweet potato with chicken", "t": 50, "k": 560, "p": 42, "f": 9, "ing": [["Sweet potatoes", 750, "Fruit & veg"], ["Chicken thighs", 600, "Meat & poultry"], ["Broccoli", 300, "Fruit & veg"]], "steps": ["Heat the oven to 200\u00b0C. Prick the sweet potatoes and bake for 45 min until soft.", "Season the chicken thighs. After 15 min, add them to the oven for 30 min until the juices run clear.", "Steam the broccoli for 4 min.", "Split the potatoes, pile in the sliced chicken and serve with the broccoli."], "note": "", "src": "tested", "c": ""}, {"id": "vongole", "n": "Spaghetti alle vongole", "t": 35, "k": 600, "p": 32, "f": 6, "ing": [["Clams", 1500, "Fish counter"], ["Spaghetti", 300, "Cupboard"], ["Garlic", 3, "Fruit & veg"], ["Parsley", 15, "Fruit & veg"], ["Cherry tomatoes", 60, "Fruit & veg"], ["Lime", 50, "Fruit & veg"], ["Olive oil", 20, "Cupboard"]], "steps": ["Soak the clams in cold salted water for 20 min, then rinse. Throw away any that are cracked or stay open when tapped.", "Boil the spaghetti until just firm; keep a mug of the water.", "Warm the oil{g: with the garlic} in a wide pan{t:, add the halved tomatoes for 2 min}. Add the clams and a splash of water, cover and cook for 3-4 min until they open.", "Throw away any clams still shut. Toss in the spaghetti, parsley, lime and a little pasta water."], "note": "Buy the clams the same day and keep them in the fridge under a damp cloth.", "src": "tested", "c": "Italian"}, {"id": "pistachio_spaghetti", "n": "Pistachio spaghetti with peas and white beans", "t": 20, "k": 704, "p": 29, "f": 14, "ing": [["Spaghetti", 270, "Cupboard"], ["Pistachios", 70, "Cupboard"], ["Basil", 30, "Fruit & veg"], ["Peas (frozen)", 200, "Frozen"], ["Cannellini beans (tin, drained)", 240, "Cupboard"], ["Parmesan", 30, "Dairy & eggs"], ["Garlic", 3, "Fruit & veg"], ["Lime", 40, "Fruit & veg"], ["Olive oil", 25, "Cupboard"]], "steps": ["Boil the spaghetti, adding the peas for the last 3 min. Keep a mug of the water.", "Blitz the pistachios, basil, {g:garlic, }parmesan, lime, oil and 3 tbsp of the water into a loose pesto.", "Tip the beans into the hot drained pasta to warm through.", "Toss with the pesto off the heat, loosening with more water until glossy."], "note": "Grind the pistachios finely if small children are eating.", "src": "try", "c": "Italian"}, {"id": "tallarines", "n": "Tallarines verdes, Peruvian green spaghetti", "t": 20, "k": 558, "p": 26, "f": 9, "ing": [["Spaghetti", 270, "Cupboard"], ["Basil", 50, "Fruit & veg"], ["Mixed salad leaves", 80, "Fruit & veg"], ["Greek yogurt", 120, "Dairy & eggs"], ["Parmesan", 40, "Dairy & eggs"], ["Cannellini beans (tin, drained)", 240, "Cupboard"], ["Garlic", 3, "Fruit & veg"], ["Olive oil", 20, "Cupboard"]], "steps": ["Boil the spaghetti; keep a mug of the water.", "Blend the basil, leaves, yogurt, parmesan, {g:garlic, }oil and half the beans until smooth.", "Toss the pasta with the sauce and the remaining beans off the heat, loosening with the water."], "note": "Good with a griddled chicken breast or a fried egg.", "src": "try", "c": "Peruvian"}, {"id": "tacu_tacu", "n": "Quick tacu tacu with egg", "t": 20, "k": 472, "p": 22, "f": 13, "ing": [["Cannellini beans (tin, drained)", 480, "Cupboard"], ["Brown rice", 120, "Cupboard"], ["Eggs", 165, "Dairy & eggs"], ["Red onion", 100, "Fruit & veg"], ["Tomatoes", 60, "Fruit & veg"], ["Lime", 40, "Fruit & veg"], ["Garlic", 3, "Fruit & veg"], ["Cumin", 3, "Cupboard"], ["Olive oil", 20, "Cupboard"]], "steps": ["Start with cooked, chilled rice: about {v:300:g}.", "Warm the cumin{g: and garlic} in half the oil. Mash in half the beans, then fold in the rest with the rice.", "Press into an oiled pan and crisp for 4-5 min. Turn in pieces and crisp the other side.", "Dress the sliced onion{t: and tomato} with lime.", "Fry the eggs. Serve each slab of tacu tacu with an egg and the onion on top."], "note": "Cool cooked rice within an hour, keep it in the fridge and use it within a day. Reheat until steaming.", "src": "try", "c": "Peruvian"}, {"id": "solterito", "n": "Solterito bean salad", "t": 15, "k": 362, "p": 17, "f": 12, "ing": [["Butter beans (jar)", 480, "Cupboard"], ["Sweetcorn (frozen)", 200, "Frozen"], ["Tomatoes", 60, "Fruit & veg"], ["Red onion", 60, "Fruit & veg"], ["Feta", 100, "Dairy & eggs"], ["Lime", 60, "Fruit & veg"], ["Olive oil", 20, "Cupboard"], ["Parsley", 10, "Fruit & veg"]], "steps": ["Boil the sweetcorn for 3 min, then cool under the tap.", "Dice the {t:tomato, }onion and feta small.", "Toss with the drained butter beans, corn, parsley, lime and oil. Season and rest for 5 min."], "note": "Add tuna or leftover chicken for more protein.", "src": "try", "c": "Peruvian"}, {"id": "red_dal", "n": "Fast red lentil and carrot dal", "t": 35, "k": 561, "p": 27, "f": 12, "ing": [["Red lentils (dry)", 220, "Cupboard"], ["Onions", 150, "Fruit & veg"], ["Ginger", 10, "Fruit & veg"], ["Garlic", 3, "Fruit & veg"], ["Cumin", 5, "Cupboard"], ["Brown rice", 150, "Cupboard"], ["Greek yogurt", 100, "Dairy & eggs"], ["Olive oil", 15, "Cupboard"], ["Carrots", 200, "Fruit & veg"], ["Lime", 40, "Fruit & veg"]], "steps": ["Put the rice on to boil for 25-30 min.", "Soften the onions in the oil for 6 min. Add the ginger{g:, garlic} and cumin for 1 min.", "Rinse the lentils. Add them with the grated carrots and {v:700:ml} water; simmer for 18-20 min, stirring, until soft.", "Season, squeeze in the lime and serve on the rice with a spoon of yogurt."], "note": "Freezes well.", "src": "try", "c": ""}, {"id": "quesadilla", "n": "Black bean and sweetcorn quesadillas", "t": 15, "k": 648, "p": 28, "f": 23, "ing": [["Wholemeal wraps", 240, "Bakery"], ["Black beans (tin, drained)", 480, "Cupboard"], ["Sweetcorn (frozen)", 150, "Frozen"], ["Mozzarella", 125, "Dairy & eggs"], ["Avocado", 200, "Fruit & veg"], ["Tomatoes", 60, "Fruit & veg"], ["Lime", 40, "Fruit & veg"], ["Smoked paprika", 3, "Cupboard"]], "steps": ["Roughly mash the beans with the paprika and stir in the sweetcorn.", "Spread over half of each wrap, scatter with mozzarella and fold.", "Toast in a dry pan for 3 min a side until crisp and melted.", "Cut into wedges. Serve with mashed avocado, lime{t: and diced tomato}."], "note": "", "src": "try", "c": ""}, {"id": "bean_soup", "n": "Tomato, white bean and basil soup", "t": 25, "k": 449, "p": 21, "f": 17, "ing": [["Cannellini beans (tin, drained)", 480, "Cupboard"], ["Chopped tomatoes (tin)", 800, "Cupboard"], ["Onions", 150, "Fruit & veg"], ["Carrots", 150, "Fruit & veg"], ["Garlic", 10, "Fruit & veg"], ["Basil", 20, "Fruit & veg"], ["Sourdough", 180, "Bakery"], ["Olive oil", 15, "Cupboard"]], "steps": ["Soften the onion{g:, garlic} and grated carrot in the oil for 8 min.", "Add the tomatoes, beans and {v:400:ml} water; simmer for 12 min.", "Blend half and stir it back in. Season and tear in the basil.", "Serve with toasted sourdough."], "note": "Freezes well.", "src": "try", "tom": true, "c": "Italian"}, {"id": "lentil_salad", "n": "Lentil, beetroot and feta salad", "t": 10, "k": 494, "p": 25, "f": 12, "ing": [["Green lentils (tin, drained)", 480, "Cupboard"], ["Beetroot", 250, "Fruit & veg"], ["Mixed salad leaves", 100, "Fruit & veg"], ["Feta", 100, "Dairy & eggs"], ["Cucumber", 150, "Fruit & veg"], ["Lime", 40, "Fruit & veg"], ["Sourdough", 150, "Bakery"], ["Olive oil", 20, "Cupboard"]], "steps": ["Rinse and drain the lentils. Dice the cooked beetroot and cucumber.", "Whisk the lime, oil and a pinch of salt in a large bowl.", "Toss in the lentils, vegetables and leaves; crumble over the feta. Serve with toast."], "note": "Use ready-cooked beetroot.", "src": "try", "c": ""}, {"id": "hummus_wraps", "n": "Hummus, chickpea and crunchy veg wraps", "t": 10, "k": 598, "p": 21, "f": 16, "ing": [["Wholemeal wraps", 240, "Bakery"], ["Hummus", 200, "Dairy & eggs"], ["Chickpeas (tin, drained)", 240, "Cupboard"], ["Carrots", 150, "Fruit & veg"], ["Cucumber", 150, "Fruit & veg"], ["Peppers", 150, "Fruit & veg"], ["Greek yogurt", 80, "Dairy & eggs"], ["Lime", 30, "Fruit & veg"]], "steps": ["Grate the carrot and slice the cucumber and peppers into sticks.", "Spread the {g:hummus/mashed chickpeas} over the wraps, right to the edges.", "Pile on the chickpeas and vegetables with the yogurt and lime. Roll tightly and halve."], "note": "", "src": "try", "c": ""}, {"id": "lentil_bol", "n": "Red lentil bolognese", "t": 35, "k": 710, "p": 33, "f": 14, "ing": [["Red lentils (dry)", 180, "Cupboard"], ["Passata", 500, "Cupboard"], ["Carrots", 200, "Fruit & veg"], ["Celery", 100, "Fruit & veg"], ["Onions", 150, "Fruit & veg"], ["Garlic", 10, "Fruit & veg"], ["Spaghetti", 270, "Cupboard"], ["Parmesan", 30, "Dairy & eggs"], ["Olive oil", 15, "Cupboard"]], "steps": ["Finely chop or blitz the onion, carrots and celery. Soften in the oil for 8 min.", "Add the {g:garlic, }passata, lentils and {v:500:ml} water. Simmer for 20 min, stirring often so it does not catch.", "Boil the spaghetti for the last 10 min.", "Season the sauce, toss with the spaghetti and serve with parmesan."], "note": "The sauce freezes well.", "src": "try", "tom": true, "c": "Italian"}, {"id": "veg_rice", "n": "Egg and edamame fried rice", "t": 15, "k": 584, "p": 31, "f": 13, "ing": [["Brown rice", 200, "Cupboard"], ["Edamame (frozen)", 300, "Frozen"], ["Eggs", 220, "Dairy & eggs"], ["Peas (frozen)", 150, "Frozen"], ["Carrots", 150, "Fruit & veg"], ["Peppers", 150, "Fruit & veg"], ["Soy sauce", 30, "Cupboard"], ["Ginger", 10, "Fruit & veg"], ["Garlic", 3, "Fruit & veg"], ["Olive oil", 10, "Cupboard"]], "steps": ["Start with cooked, chilled rice: about {v:500:g}.", "Fry the diced carrots and peppers in the oil for 4 min. Add the ginger{g: and garlic} for 1 min.", "Add the edamame, peas and rice; fry for 4 min until steaming hot.", "Push to one side, scramble the eggs in the space, then fold through with the soy sauce."], "note": "Cool cooked rice within an hour, keep it in the fridge and use it within a day.", "src": "try", "c": ""}, {"id": "tuna_bean", "n": "Tuna, white bean and cucumber salad", "t": 10, "k": 487, "p": 37, "f": 15, "ing": [["Tuna (tin, drained)", 220, "Cupboard"], ["Cannellini beans (tin, drained)", 480, "Cupboard"], ["Cherry tomatoes", 60, "Fruit & veg"], ["Cucumber", 200, "Fruit & veg"], ["Red onion", 60, "Fruit & veg"], ["Mixed salad leaves", 100, "Fruit & veg"], ["Sourdough", 180, "Bakery"], ["Lime", 40, "Fruit & veg"], ["Olive oil", 20, "Cupboard"]], "steps": ["Dice the cucumber{t:, halve the tomatoes} and slice the onion very thin.", "Toss with the drained beans, leaves, lime and oil.", "Flake over the tuna and serve with toasted sourdough."], "note": "", "src": "try", "c": ""}, {"id": "pisto_eggs", "n": "Pisto with chickpeas and eggs", "t": 30, "k": 558, "p": 30, "f": 12, "ing": [["Courgette", 300, "Fruit & veg"], ["Peppers", 300, "Fruit & veg"], ["Onions", 150, "Fruit & veg"], ["Chopped tomatoes (tin)", 400, "Cupboard"], ["Eggs", 330, "Dairy & eggs"], ["Chickpeas (tin, drained)", 240, "Cupboard"], ["Sourdough", 180, "Bakery"], ["Garlic", 10, "Fruit & veg"], ["Olive oil", 20, "Cupboard"]], "steps": ["Soften the onion, peppers and courgette in the oil for 10 min.", "Add the {g:garlic, }tomatoes and chickpeas; simmer for 8 min until thick.", "Make hollows, crack in the eggs, cover and cook for 5-6 min until the whites are set.", "Serve from the pan with toasted sourdough."], "note": "", "src": "try", "tom": true, "c": ""}, {"src": "try", "f": 5, "id": "pizza_mozz", "n": "Piadina pizzas with mozzarella and basil", "t": 12, "k": 560, "p": 24, "ing": [["Piadina wraps", 300, "Bakery"], ["Passata", 60, "Cupboard"], ["Mozzarella", 220, "Dairy & eggs"], ["Basil", 15, "Fruit & veg"], ["Olive oil", 10, "Check the cupboard"]], "steps": ["Heat the oven to 220\u00b0C with a tray inside.", "Brush the piadinas with olive oil{t:, spread with a thin layer of passata} and scatter over the torn mozzarella.", "Slide onto the hot tray and bake for 6-7 min until bubbling.", "Top with basil and cut into wedges."], "note": "Children can build their own.", "c": "Italian"}, {"src": "try", "f": 5, "id": "pizza_mush", "n": "White piadina pizzas with mushroom and courgette", "t": 15, "k": 570, "p": 26, "ing": [["Piadina wraps", 300, "Bakery"], ["Mozzarella", 180, "Dairy & eggs"], ["Mushrooms", 200, "Fruit & veg"], ["Courgette", 150, "Fruit & veg"], ["Parmesan", 20, "Dairy & eggs"], ["Olive oil", 10, "Check the cupboard"]], "steps": ["Heat the oven to 220\u00b0C with a tray inside.", "Slice the mushrooms and courgette very thin.", "Brush the piadinas with olive oil; top with mozzarella, mushrooms, courgette and parmesan.", "Bake on the hot tray for 8 min until golden at the edges."], "note": "", "c": "Italian"}, {"src": "try", "f": 5, "id": "pizza_chicken", "n": "Chicken and sweetcorn piadina pizzas", "t": 18, "k": 640, "p": 41, "ing": [["Piadina wraps", 300, "Bakery"], ["Chicken breast", 250, "Meat & poultry"], ["Sweetcorn (frozen)", 120, "Frozen"], ["Peppers", 100, "Fruit & veg"], ["Mozzarella", 180, "Dairy & eggs"], ["Olive oil", 10, "Check the cupboard"]], "steps": ["Heat the oven to 220\u00b0C with a tray inside.", "Slice the chicken thinly and fry in the oil for 6 min until cooked through.", "Top the piadinas with mozzarella, chicken, sweetcorn and thin strips of pepper.", "Bake on the hot tray for 7 min until bubbling."], "note": "Leftover cooked chicken saves a step.", "c": "Italian"}, {"id": "chaufa", "n": "Arroz chaufa, Peruvian chicken fried rice", "t": 35, "k": 610, "p": 42, "f": 7, "src": "try", "ing": [["Chicken breast", 350, "Meat & poultry"], ["Brown rice", 240, "Cupboard"], ["Eggs", 165, "Dairy & eggs"], ["Peas (frozen)", 150, "Frozen"], ["Peppers", 150, "Fruit & veg"], ["Ginger", 10, "Fruit & veg"], ["Soy sauce", 30, "Check the cupboard"], ["Olive oil", 15, "Check the cupboard"]], "steps": ["Boil the rice for 25-30 min, drain and spread on a tray to steam dry. Or start with {v:600:g} cooked, chilled rice.", "Scramble the eggs in a little oil and set aside.", "Fry the diced chicken in the rest of the oil for 6 min until cooked through.", "Add the ginger, peppers and peas for 3 min, then the rice. Fry for 3 min until steaming hot.", "Stir in the soy sauce and egg."], "note": "With cooked rice, this takes 15 minutes. Cool rice within an hour and use it within a day.", "c": "Peruvian"}, {"id": "salmon_bowls", "n": "Soy and ginger salmon rice bowls", "t": 35, "k": 640, "p": 38, "f": 7, "src": "try", "ing": [["Salmon fillets", 360, "Fish counter"], ["Brown rice", 210, "Cupboard"], ["Cucumber", 200, "Fruit & veg"], ["Avocado", 150, "Fruit & veg"], ["Edamame (frozen)", 150, "Frozen"], ["Soy sauce", 30, "Check the cupboard"], ["Ginger", 8, "Fruit & veg"], ["Lime", 40, "Fruit & veg"]], "steps": ["Boil the rice for 25-30 min until tender, then drain.", "Heat the oven to 200\u00b0C. Brush the salmon with half the soy sauce and the grated ginger; bake for 12-14 min until it flakes.", "Boil the edamame for 3 min. Slice the cucumber and avocado.", "Build the bowls and dress with lime and the rest of the soy sauce."], "note": "With cooked rice, this takes 15 minutes.", "c": ""}, {"id": "butter_pasta", "n": "Lime, courgette and butter bean spaghetti", "t": 18, "k": 600, "p": 24, "f": 7, "src": "try", "ing": [["Spaghetti", 270, "Cupboard"], ["Courgette", 300, "Fruit & veg"], ["Butter beans (jar)", 480, "Cupboard"], ["Parmesan", 30, "Dairy & eggs"], ["Lime", 60, "Fruit & veg"], ["Basil", 15, "Fruit & veg"], ["Olive oil", 25, "Check the cupboard"]], "steps": ["Boil the spaghetti; keep a mug of the water.", "Grate the courgette and cook in the oil for 5 min until soft.", "Add the butter beans, lime juice and a splash of pasta water. Mash a few beans to thicken.", "Toss with the spaghetti, parmesan and basil."], "note": "", "c": "Italian"}, {"id": "fritters", "n": "Courgette and feta fritters with yogurt", "t": 20, "k": 480, "p": 27, "f": 7, "src": "try", "ing": [["Courgette", 400, "Fruit & veg"], ["Eggs", 220, "Dairy & eggs"], ["Feta", 100, "Dairy & eggs"], ["Chickpeas (tin, drained)", 240, "Cupboard"], ["Greek yogurt", 150, "Dairy & eggs"], ["Mixed salad leaves", 80, "Fruit & veg"], ["Olive oil", 20, "Check the cupboard"]], "steps": ["Grate the courgette, salt it lightly and squeeze out the water in a clean tea towel.", "Mash the chickpeas well. Mix with the courgette, beaten eggs and feta.", "Fry heaped spoonfuls in the oil for 4 min a side until firm and golden.", "Serve with yogurt and leaves."], "note": "If the mix is loose, add 2 tbsp flour or oats.", "c": ""}, {"id": "causa", "n": "Tuna and avocado causa", "t": 25, "k": 470, "p": 26, "f": 7, "src": "try", "ing": [["Potatoes", 600, "Fruit & veg"], ["Tuna (tin, drained)", 220, "Cupboard"], ["Avocado", 200, "Fruit & veg"], ["Eggs", 165, "Dairy & eggs"], ["Greek yogurt", 60, "Dairy & eggs"], ["Lime", 60, "Fruit & veg"], ["Olive oil", 20, "Check the cupboard"]], "steps": ["Prick the potatoes and microwave for 10-12 min until soft. Boil the eggs for 9 min.", "Peel and mash the potatoes with the lime, oil and some salt until smooth.", "Mix the drained tuna with the yogurt. Slice the avocado and eggs.", "Layer potato, tuna, avocado and potato in a dish or small ring. Top with the egg and serve cool."], "note": "Usually made with aj\u00ed amarillo; this one is mild.", "c": "Peruvian"}, {"id": "turkey_cups", "n": "Ginger turkey lettuce cups with rice", "t": 35, "k": 520, "p": 36, "f": 7, "src": "try", "ing": [["Turkey mince", 400, "Meat & poultry"], ["Lettuce", 200, "Fruit & veg"], ["Carrots", 150, "Fruit & veg"], ["Cucumber", 150, "Fruit & veg"], ["Brown rice", 180, "Cupboard"], ["Ginger", 10, "Fruit & veg"], ["Soy sauce", 30, "Check the cupboard"], ["Lime", 40, "Fruit & veg"]], "steps": ["Boil the rice for 25-30 min until tender, then drain.", "Brown the turkey mince with the ginger over a high heat for 8 min until there is no pink.", "Add the grated carrot and soy sauce for 2 min.", "Spoon rice and turkey into lettuce leaves. Add sliced cucumber and a squeeze of lime."], "note": "With cooked rice, this takes 15 minutes.", "c": ""}, {"id": "cumin_wraps", "n": "Cumin chicken and yogurt wraps", "t": 15, "k": 540, "p": 45, "f": 7, "src": "try", "ing": [["Chicken breast", 350, "Meat & poultry"], ["Wholemeal wraps", 240, "Bakery"], ["Greek yogurt", 150, "Dairy & eggs"], ["Cucumber", 150, "Fruit & veg"], ["Lettuce", 100, "Fruit & veg"], ["Cumin", 4, "Check the cupboard"], ["Lime", 40, "Fruit & veg"], ["Olive oil", 10, "Check the cupboard"]], "steps": ["Slice the chicken into thin strips and toss with the cumin, oil and some salt.", "Fry over a high heat for 7 min until cooked through.", "Grate the cucumber, squeeze it dry and stir into the yogurt with the lime.", "Warm the wraps and fill with lettuce, chicken and yogurt."], "note": "", "c": ""}, {"id": "pea_pasta", "n": "Creamy pea, basil and white bean spaghetti", "t": 15, "k": 580, "p": 26, "f": 7, "src": "try", "ing": [["Spaghetti", 270, "Cupboard"], ["Peas (frozen)", 300, "Frozen"], ["Cannellini beans (tin, drained)", 240, "Cupboard"], ["Basil", 20, "Fruit & veg"], ["Parmesan", 30, "Dairy & eggs"], ["Lime", 30, "Fruit & veg"], ["Olive oil", 25, "Check the cupboard"]], "steps": ["Boil the spaghetti, adding the peas for the last 3 min. Keep a mug of the water.", "Blend the beans with the basil, lime, oil and 4 tbsp of the water until creamy.", "Toss everything with the parmesan off the heat, loosening with more water."], "note": "", "c": "Italian"}, {"id": "pea_omelette", "n": "Green omelette with peas and feta", "t": 12, "k": 390, "p": 27, "f": 7, "src": "try", "ing": [["Eggs", 330, "Dairy & eggs"], ["Peas (frozen)", 150, "Frozen"], ["Feta", 80, "Dairy & eggs"], ["Sourdough", 180, "Bakery"], ["Mixed salad leaves", 80, "Fruit & veg"], ["Olive oil", 10, "Check the cupboard"]], "steps": ["Beat the eggs with a pinch of salt. Warm the oil in a wide pan.", "Cook the peas for 2 min, pour in the eggs and crumble over the feta.", "Cook gently for 4-5 min, drawing in the edges, until set. Fold.", "Serve with toasted sourdough and leaves."], "note": "", "c": "French"}, {"id": "sweet_tray", "n": "Cumin chickpea and sweet potato tray with feta", "t": 35, "k": 520, "p": 20, "f": 7, "src": "try", "ing": [["Sweet potatoes", 600, "Fruit & veg"], ["Chickpeas (tin, drained)", 480, "Cupboard"], ["Feta", 100, "Dairy & eggs"], ["Greek yogurt", 100, "Dairy & eggs"], ["Cumin", 5, "Check the cupboard"], ["Lime", 40, "Fruit & veg"], ["Olive oil", 20, "Check the cupboard"]], "steps": ["Heat the oven to 220\u00b0C. Cut the sweet potatoes into 2 cm cubes.", "Toss with the dried chickpeas, cumin and oil on a large tray, in one layer.", "Roast for 25 min, turning once, until soft and browned.", "Crumble over the feta. Serve with yogurt and lime."], "note": "", "c": ""}, {"id": "toastie_blue", "n": "Cambozola and mushroom toastie", "t": 12, "k": 560, "p": 23, "f": 4, "src": "try", "ing": [["Sourdough", 300, "Bakery"], ["Cambozola", 150, "Dairy & eggs"], ["Mushrooms", 200, "Fruit & veg"], ["Mixed salad leaves", 80, "Fruit & veg"], ["Olive oil", 15, "Check the cupboard"]], "steps": ["Slice the mushrooms and fry in half the oil for 5 min until golden and dry.", "Fill the sourdough with slices of cambozola and the mushrooms.", "Toast in the rest of the oil over a medium heat for 3 min a side, pressing down, until crisp and melting.", "Serve with the leaves."], "note": "Any leftover soft or melting cheese works.", "c": "French"}, {"id": "toastie_moz", "n": "Mozzarella and basil toastie", "t": 10, "k": 520, "p": 24, "f": 4, "src": "try", "ing": [["Sourdough", 300, "Bakery"], ["Mozzarella", 200, "Dairy & eggs"], ["Basil", 15, "Fruit & veg"], ["Olive oil", 15, "Check the cupboard"]], "steps": ["Pat the mozzarella dry, slice it and layer in the sourdough with the basil.", "Brush the outsides with the oil.", "Toast over a medium heat for 3-4 min a side, pressing down, until crisp and melting."], "note": "", "c": "Italian"}, {"id": "croque", "n": "Chicken and mushroom croque", "t": 20, "k": 640, "p": 45, "f": 4, "src": "try", "ing": [["Sourdough", 300, "Bakery"], ["Chicken breast", 300, "Meat & poultry"], ["Mushrooms", 150, "Fruit & veg"], ["Mozzarella", 150, "Dairy & eggs"], ["Greek yogurt", 80, "Dairy & eggs"], ["Olive oil", 15, "Check the cupboard"]], "steps": ["Slice the chicken thinly and fry with the mushrooms in the oil for 7-8 min until cooked through and dry.", "Take off the heat and stir in the yogurt. Toast the sourdough lightly.", "Pile the chicken onto the toast and cover with mozzarella.", "Grill for 4 min until bubbling and brown."], "note": "Uses yogurt in place of the usual b\u00e9chamel.", "c": "French"}, {"id": "aji_gallina", "n": "Mild aj\u00ed de gallina", "t": 40, "k": 650, "p": 45, "f": 4, "src": "try", "ing": [["Chicken breast", 400, "Meat & poultry"], ["Sourdough", 80, "Bakery"], ["Greek yogurt", 120, "Dairy & eggs"], ["Parmesan", 30, "Dairy & eggs"], ["Onions", 150, "Fruit & veg"], ["Turmeric", 4, "Check the cupboard"], ["Potatoes", 500, "Fruit & veg"], ["Eggs", 165, "Dairy & eggs"], ["Olive oil", 20, "Check the cupboard"]], "steps": ["Simmer the chicken in {v:600:ml} salted water for 15-18 min until there is no pink. Shred it and keep the stock.", "Boil the potatoes for 18 min, adding the eggs for the last 9 min.", "Soften the onions in the oil for 8 min; add the turmeric. Soak the torn sourdough in {v:200:ml} of the stock.", "Blend the onions, soaked bread and parmesan into a smooth sauce.", "Warm the chicken in the sauce, loosening with stock. Take off the heat and stir in the yogurt.", "Serve over sliced potato with egg on top."], "note": "Turmeric gives the colour that aj\u00ed amarillo would. Walnuts are traditional; left out here.", "c": "Peruvian"}, {"id": "lomo_salmon", "n": "Cumin sea bass with salsa criolla", "t": 20, "k": 480, "p": 35, "f": 4, "src": "try", "ing": [["Sea bass fillets", 360, "Fish counter"], ["Red onion", 120, "Fruit & veg"], ["Coriander", 15, "Fruit & veg"], ["Lime", 80, "Fruit & veg"], ["Potatoes", 500, "Fruit & veg"], ["Cumin", 3, "Check the cupboard"], ["Olive oil", 20, "Check the cupboard"]], "steps": ["Slice the red onion very thin, rinse it, then toss with the lime, coriander and a pinch of salt.", "Prick the potatoes and microwave for 10-12 min until soft.", "Rub the fish with cumin and salt. Fry skin side down in the oil for 3-4 min, then turn for 1 min until it flakes.", "Slice the potatoes and serve with the fish and onion on top."], "note": "", "c": "Peruvian"}, {"id": "mushroom_orzo", "n": "Creamy mushroom spaghetti with parsley", "t": 18, "k": 580, "p": 24, "f": 4, "src": "try", "ing": [["Spaghetti", 270, "Cupboard"], ["Mushrooms", 400, "Fruit & veg"], ["Greek yogurt", 150, "Dairy & eggs"], ["Parmesan", 40, "Dairy & eggs"], ["Parsley", 15, "Fruit & veg"], ["Olive oil", 25, "Check the cupboard"]], "steps": ["Boil the spaghetti; keep a mug of the water.", "Fry the sliced mushrooms in the oil over a high heat for 7-8 min until deep golden.", "Take off the heat for 1 minute, then stir in the yogurt, parmesan and a splash of the water.", "Toss with the spaghetti and parsley."], "note": "Let the pan cool slightly first or the yogurt will split.", "c": "Italian"}, {"id": "mustard_chicken", "n": "French mustard chicken with green beans", "t": 30, "k": 520, "p": 46, "f": 4, "src": "try", "ing": [["Chicken thighs", 450, "Meat & poultry"], ["Green beans", 300, "Fruit & veg"], ["Potatoes", 500, "Fruit & veg"], ["Dijon mustard", 30, "Check the cupboard"], ["Greek yogurt", 120, "Dairy & eggs"], ["Parsley", 10, "Fruit & veg"], ["Olive oil", 15, "Check the cupboard"]], "steps": ["Boil the potatoes for 18 min until tender.", "Brown the chicken in the oil for 5 min a side. Add {v:100:ml} water, cover and cook for 12 min until the juices run clear.", "Steam the green beans for 5 min.", "Take the chicken off the heat. Stir the mustard and yogurt into the pan juices and scatter with parsley."], "note": "Mustard is an allergen; leave it out if you need to.", "c": "French"}, {"id": "nicoise", "n": "Salade ni\u00e7oise", "t": 25, "k": 500, "p": 33, "f": 4, "src": "try", "ing": [["Potatoes", 400, "Fruit & veg"], ["Green beans", 250, "Fruit & veg"], ["Eggs", 220, "Dairy & eggs"], ["Tuna (tin, drained)", 220, "Cupboard"], ["Olives", 50, "Cupboard"], ["Cherry tomatoes", 60, "Fruit & veg"], ["Mixed salad leaves", 100, "Fruit & veg"], ["Olive oil", 30, "Check the cupboard"]], "steps": ["Boil the potatoes for 18 min, adding the eggs for the last 9 min and the beans for the last 4 min.", "Cool everything under the tap. Peel and quarter the eggs; halve the potatoes.", "Whisk the oil with a pinch of salt and toss with the potatoes and beans.", "Arrange on the leaves with the tuna, olives{t:, halved tomatoes} and eggs."], "note": "Check the olives for stones.", "c": "French"}];
+/* ---- dish pictures: drawn from the ingredients, top down, same picture every time ---- */
+const ART={};
+function rng(s){let h=2166136261;for(const c of s)h=Math.imul(h^c.charCodeAt(0),16777619);return()=>{h=Math.imul(h^(h>>>15),h|1);h^=h+Math.imul(h^(h>>>7),h|61);return((h^(h>>>14))>>>0)/4294967296}}
+function art(r){
+  const key=r.id+(prefs.diet||[]).join();
+  if(ART[key])return ART[key];
+  const S=720,c=document.createElement('canvas');c.width=c.height=S;const x=c.getContext('2d'),R=rng(r.id),TAU=Math.PI*2;
+  const names=adapt(r).ing.map(i=>i[0].toLowerCase()),has=re=>names.some(n=>re.test(n));
+  const rnd=(a,b)=>a+R()*(b-a);
+  const spot=rad=>{const a=R()*TAU,d=Math.sqrt(R())*rad;return[S/2+Math.cos(a)*d,S/2+Math.sin(a)*d]};
+  const shadow=(b=8,o=.28)=>{x.shadowColor=`rgba(40,20,5,${o})`;x.shadowBlur=b;x.shadowOffsetY=b*.5;x.shadowOffsetX=b*.25};
+  const flat=()=>{x.shadowColor='transparent'};
+  const disc=(px,py,rad,fill)=>{x.beginPath();x.arc(px,py,rad,0,TAU);x.fillStyle=fill;x.fill()};
+  const oval=(px,py,a,b,rot,fill)=>{x.beginPath();x.ellipse(px,py,a,b,rot,0,TAU);x.fillStyle=fill;x.fill()};
+  const shine=(px,py,a,b,rot,o=.35)=>{flat();oval(px-a*.25,py-b*.35,a*.4,b*.22,rot,`rgba(255,255,255,${o})`)};
+  const each=(n,rad,fn)=>{for(let i=0;i<n;i++){const[px,py]=spot(rad);x.save();x.translate(px,py);x.rotate(R()*TAU);shadow(7);fn(i);x.restore()}};
+  /* table and bowl */
+  const cloth=['#2f4a6d','#7d3f2c','#3f5a48','#8a6a3f','#4d4560','#2f5d61'][Math.floor(R()*6)];
+  x.fillStyle=cloth;x.fillRect(0,0,S,S);
+  for(let i=0;i<S;i+=4){x.fillStyle=`rgba(255,255,255,${R()*.05})`;x.fillRect(0,i,S,1);x.fillRect(i,0,1,S)}
+  shadow(40,.5);disc(S/2,S/2,318,'#efe8da');flat();
+  let g=x.createRadialGradient(S/2-90,S/2-110,60,S/2,S/2,320);g.addColorStop(0,'#fffdf7');g.addColorStop(1,'#ddd3c0');disc(S/2,S/2,314,g);
+  x.lineWidth=5;x.strokeStyle='#2f4a6d55';x.beginPath();x.arc(S/2,S/2,298,0,TAU);x.stroke();
+  g=x.createRadialGradient(S/2,S/2,160,S/2,S/2,264);g.addColorStop(0,'#f7f1e4');g.addColorStop(1,'#d3c7b0');disc(S/2,S/2,262,g);
+  x.save();x.beginPath();x.arc(S/2,S/2,260,0,TAU);x.clip();
+  /* base */
+  const soup=/soup|dal|stew|pisto|pot\b/i.test(r.n);
+  const strands=(n,col)=>{x.lineCap='round';for(let i=0;i<n;i++){const[px,py]=spot(175),a=R()*TAU;shadow(4,.25);x.strokeStyle=col[i%col.length];x.lineWidth=rnd(6,8.5);x.beginPath();x.arc(px,py,rnd(35,100),a,a+rnd(1.4,3.6));x.stroke()}flat()};
+  const grains=(n,col)=>{for(let i=0;i<n;i++){const[px,py]=spot(215);oval(px,py,rnd(5,8),rnd(2.5,4),R()*TAU,col[i%col.length])}};
+  if(soup){const col=has(/red lentil|passata|chopped tomatoes/)?['#d8622f','#a33a1c']:['#d9a441','#a8741f'];g=x.createRadialGradient(S/2-60,S/2-60,20,S/2,S/2,240);g.addColorStop(0,col[0]);g.addColorStop(1,col[1]);disc(S/2,S/2,236,g);
+    for(let i=0;i<260;i++){const[px,py]=spot(225);disc(px,py,rnd(1,6),`rgba(${R()<.5?'255,220,160':'110,30,10'},.22)`)}}
+  if(has(/spaghetti|pasta|orzo/)&&!has(/orzo/)&&!soup)strands(120,has(/basil|pistachio/)?['#d9c95c','#c8bd4a','#e6d873']:['#f0cf78','#e5bd5c','#f6da8c']);
+  if(/bolognese/i.test(r.n)){strands(110,['#f0cf78','#e5bd5c']);g=x.createRadialGradient(S/2,S/2,20,S/2,S/2,135);g.addColorStop(0,'#c4512a');g.addColorStop(1,'#93321a');each(1,8,()=>{for(let i=0;i<14;i++)disc(rnd(-75,75),rnd(-60,60),rnd(35,62),g)})}
+  if(has(/rice/)&&!soup)grains(900,['#f3e9d2','#e7d8b4','#d9c295']);
+  if(has(/rice/)&&soup)each(1,60,()=>{for(let i=0;i<260;i++)oval(rnd(-60,60),rnd(-45,45),6,3,R()*TAU,'#f6efdc')});
+  if(has(/quinoa|couscous|orzo/))grains(1100,has(/orzo/)?['#f2d98f','#e8c66b']:['#e9dcb4','#cdb070','#b8583f','#e9dcb4']);
+  if(has(/leaves|beetroot/)&&!soup)each(16,190,i=>{const s=rnd(34,60);oval(0,0,s,s*.55,0,['#5f8a35','#7fa843','#47702a','#8b3f52'][i%4]);flat();x.strokeStyle='#d6e3a888';x.lineWidth=2;x.beginPath();x.moveTo(-s,0);x.lineTo(s*.8,0);x.stroke()});
+  if(/pizza/i.test(r.n)){shadow(16,.35);disc(S/2,S/2,232,'#d89f52');flat();disc(S/2,S/2,206,has(/passata/)?'#c4492b':'#efd79a');for(let i=0;i<70;i++){const[px,py]=spot(222);disc(px,py,rnd(3,10),'#9a5f2455')}each(13,160,()=>{oval(0,0,rnd(28,48),rnd(22,36),0,'#fbf0cc')})}
+  if(/toastie|croque/i.test(r.n)){for(const[px,py,a]of[[-72,-30,-.25],[80,45,.3]]){x.save();x.translate(S/2+px,S/2+py);x.rotate(a);shadow(18,.4);x.fillStyle='#a8641f';x.beginPath();x.roundRect(-115,-100,230,200,46);x.fill();flat();x.fillStyle='#dc9c45';x.beginPath();x.roundRect(-100,-85,200,170,36);x.fill();for(let i=0;i<60;i++)disc(rnd(-90,90),rnd(-75,75),rnd(2,9),'#8a4f1a66');x.fillStyle='#f8e3a0';for(let i=0;i<9;i++)disc(rnd(-100,100),rnd(78,100),rnd(8,20),'#f8e3a0');if(has(/cambozola/))for(let i=0;i<7;i++)disc(rnd(-95,95),rnd(82,98),rnd(3,6),'#6f8a8a');x.restore()}}
+  /* toppings, biggest first */
+  const bean=(col,n,a,b)=>each(n,200,()=>{oval(0,0,a,b,0,col[Math.floor(R()*col.length)]);shine(0,0,a,b,0)});
+  const cube=(col,n,s)=>each(n,190,()=>{x.fillStyle=col[Math.floor(R()*col.length)];x.beginPath();x.roundRect(-s/2,-s/2,s,s*rnd(.8,1.15),s*.22);x.fill();flat();x.fillStyle='#ffffff30';x.fillRect(-s/2+4,-s/2+4,s*.6,s*.22)});
+  const T=[
+   [/wrap|piadina/,()=>/pizza/i.test(r.n)?0:each(4,140,()=>{x.beginPath();x.moveTo(-105,55);x.lineTo(105,55);x.lineTo(0,-85);x.closePath();x.fillStyle='#e3bd7a';x.fill();flat();for(let i=0;i<26;i++)disc(rnd(-60,60),rnd(-20,45),rnd(3,11),'#a8682a66');x.strokeStyle='#8a5a2455';x.lineWidth=9;for(const k of[-30,15]){x.beginPath();x.moveTo(-55,k+20);x.lineTo(55,k-15);x.stroke()}})],
+   [/bun|ciabatta/,()=>each(3,130,()=>{oval(0,0,100,74,0,'#c8893f');shine(0,0,100,74,0,.3);for(let i=0;i<30;i++)oval(rnd(-60,60),rnd(-40,40),4,2.5,R()*3,'#f6e3b0')})],
+   [/salmon/,()=>each(3,120,()=>{x.fillStyle='#ee8a5c';x.beginPath();x.roundRect(-85,-45,170,90,38);x.fill();flat();x.strokeStyle='#ffd2bd';x.lineWidth=5;for(let k=-55;k<70;k+=26){x.beginPath();x.moveTo(k,-40);x.quadraticCurveTo(k+22,0,k,40);x.stroke()}x.fillStyle='#8c3d1f44';x.fillRect(-70,-44,140,14)})],
+   [/sea bass|hake|cod|mackerel/,()=>each(3,125,()=>{x.fillStyle=has(/mackerel/)?'#8c9a9c':'#f4ecdd';x.beginPath();x.moveTo(-95,-5);x.quadraticCurveTo(0,-65,95,-10);x.quadraticCurveTo(10,60,-95,-5);x.fill();flat();x.strokeStyle='#b9873f88';x.lineWidth=8;for(const k of[-35,0,35]){x.beginPath();x.moveTo(k-12,-28);x.lineTo(k+12,22);x.stroke()}})],
+   [/steak/,()=>each(7,110,()=>{x.fillStyle='#6b3424';x.beginPath();x.roundRect(-70,-24,140,48,18);x.fill();flat();x.fillStyle='#c4675c';x.beginPath();x.roundRect(-60,-10,120,24,10);x.fill()})],
+   [/turkey mince/,()=>r.n.match(/meatball/i)?each(11,170,()=>{disc(0,0,36,'#9c5a32');shine(0,0,36,36,0,.3)}):r.n.match(/burger/i)?0:cube(['#a9693e','#8d512c','#bf8452'],90,19)],
+   [/chicken(?! stock)/,()=>each(has(/egg|salmon/)?5:9,170,()=>{x.fillStyle='#e0ab5e';x.beginPath();x.roundRect(-58,-23,116,46,22);x.fill();flat();x.strokeStyle='#8f561f99';x.lineWidth=7;for(const k of[-28,4,34]){x.beginPath();x.moveTo(k-10,-19);x.lineTo(k+6,19);x.stroke()}shine(0,0,58,23,0,.2)})],
+   [/clam/,()=>each(17,205,()=>{x.fillStyle='#cdbfa6';x.beginPath();x.arc(0,0,34,Math.PI,TAU);x.quadraticCurveTo(0,26,-34,0);x.fill();flat();x.strokeStyle='#6f5f4a';x.lineWidth=2;for(let a=3.4;a<6.1;a+=.3){x.beginPath();x.moveTo(0,8);x.lineTo(Math.cos(a)*32,Math.sin(a)*32);x.stroke()}})],
+   [/prawn/,()=>each(14,190,()=>{x.strokeStyle='#ef8159';x.lineWidth=20;x.lineCap='round';x.beginPath();x.arc(0,0,24,0,4);x.stroke();flat();x.strokeStyle='#ffd9c8';x.lineWidth=4;for(let a=.5;a<4;a+=.7){x.beginPath();x.moveTo(Math.cos(a)*16,Math.sin(a)*16);x.lineTo(Math.cos(a)*32,Math.sin(a)*32);x.stroke()}})],
+   [/tuna/,()=>cube(['#d8b59a','#c79c80'],30,26)],
+   [/broccoli/,()=>each(10,185,()=>{x.fillStyle='#a9c36a';x.fillRect(-8,0,16,34);for(let i=0;i<14;i++)disc(rnd(-24,24),rnd(-22,8),rnd(10,17),['#3f6b2a','#527f33','#355c24'][i%3])})],
+   [/sweet potato|butternut/,()=>cube(['#e07b2c','#ec9440','#c96a22'],17,44)],
+   [/^potato/,()=>cube(['#eccb6c','#e3b84f','#f2d985'],18,42)],
+   [/beetroot/,()=>cube(['#8e1f4d','#a52a5c'],20,32)],
+   [/avocado/,()=>each(7,165,i=>{x.beginPath();x.arc(0,0,55,.15,3);x.quadraticCurveTo(0,5,54,8);x.fillStyle='#d5dd78';x.fill();flat();x.strokeStyle='#476b22';x.lineWidth=8;x.beginPath();x.arc(0,0,53,.2,2.95);x.stroke()})],
+   [/cannellini|butter bean/,()=>bean(['#f2e8cf','#e9dbb8','#f8f0dc'],55,19,12)],
+   [/black bean/,()=>bean(['#2b1d24','#3d2730','#22161b'],70,14,10)],
+   [/kidney/,()=>bean(['#8b2a24','#a13a2e'],50,18,11)],
+   [/chickpea|hummus/,()=>bean(['#e2b766','#d6a54f','#ecc77d'],60,13,12)],
+   [/lentil/,()=>soup?0:bean(['#6f6a36','#857a3f','#5d5a2c'],170,7,6)],
+   [/edamame|^peas/,()=>bean(['#7fb23f','#92c44c','#6a9c31'],75,11,10)],
+   [/green beans/,()=>each(16,170,()=>{x.strokeStyle='#4f8a2c';x.lineWidth=15;x.lineCap='round';x.beginPath();x.moveTo(-55,0);x.quadraticCurveTo(0,rnd(-16,16),55,0);x.stroke()})],
+   [/sweetcorn/,()=>bean(['#f4c331','#f9d451'],75,9,11)],
+   [/carrot/,()=>each(13,190,()=>{disc(0,0,22,'#e8772a');flat();disc(0,0,11,'#f29a4c')})],
+   [/courgette|cucumber|leek/,()=>each(13,185,()=>{x.beginPath();x.arc(0,0,29,0,Math.PI);x.fillStyle='#d9e6a4';x.fill();flat();x.strokeStyle='#467230';x.lineWidth=7;x.beginPath();x.arc(0,0,28,0,Math.PI);x.stroke()})],
+   [/pepper/,()=>each(14,190,i=>{x.strokeStyle=['#cf3b24','#e8a21f','#c92f20','#5f8f2c'][i%4];x.lineWidth=15;x.lineCap='round';x.beginPath();x.arc(0,30,45,4,5.5);x.stroke()})],
+   [/mushroom/,()=>each(10,185,()=>{x.fillStyle='#b99a76';x.beginPath();x.arc(0,0,28,Math.PI,TAU);x.fill();x.fillStyle='#e8d9bf';x.fillRect(-9,0,18,24)})],
+   [/tomatoes(?!.*tin)|cherry/,()=>each(12,195,()=>{disc(0,0,28,'#c92e1d');flat();disc(0,0,21,'#e85a3d');for(let a=0;a<6;a++)oval(Math.cos(a)*11,Math.sin(a)*11,4,2.5,a,'#f6cf7a')})],
+   [/red onion/,()=>each(10,190,()=>{x.strokeStyle='#9c3f74';x.lineWidth=6;x.beginPath();x.arc(0,0,rnd(20,34),0,rnd(3,5));x.stroke()})],
+   [/eggs/,()=>/meatball|burger|pistachio/i.test(r.n)?0:each(has(/chicken|salmon|steak/)?2:4,135,()=>{x.fillStyle='#fffaf0';x.beginPath();for(let a=0;a<=TAU+.1;a+=TAU/9){const d=rnd(48,62);x.lineTo(Math.cos(a)*d,Math.sin(a)*d)}x.fill();flat();disc(0,0,23,'#f4a81d');shine(0,0,23,23,0,.5)})],
+   [/feta|mozzarella|burrata/,()=>/quesadilla|piadina|pizza|ciabatta|burger/i.test(r.n)?0:has(/burrata/)?each(1,30,()=>{disc(0,0,78,'#fbf8ef');shine(0,0,78,78,0,.8)}):cube(['#fbf7ea','#f2ecda'],22,28)],
+   [/olives/,()=>each(11,190,()=>{oval(0,0,18,14,0,'#2f2a22');shine(0,0,18,14,0)})],
+   [/pistachio|almond/,()=>each(46,190,()=>{oval(0,0,13,8,0,has(/pistachio/)?['#8a9a3b','#a9b552','#7d5a4a'][Math.floor(R()*3)]:'#b9824a');shine(0,0,13,8,0,.25)})],
+   [/parmesan/,()=>each(20,180,()=>{x.fillStyle='#fbefc4';x.beginPath();x.moveTo(-18,-4);x.lineTo(20,-10);x.lineTo(6,12);x.fill()})],
+   [/yogurt/,()=>/tallarines|pesto|shawarma/i.test(r.n)?0:each(1,120,()=>{for(let i=0;i<6;i++)disc(rnd(-30,30),rnd(-18,18),rnd(20,34),'#fbf9f2')})],
+   [/basil|parsley|coriander|mint/,()=>each(11,185,()=>{const s=rnd(22,34);x.beginPath();x.moveTo(-s,0);x.quadraticCurveTo(0,-s*.95,s,0);x.quadraticCurveTo(0,s*.95,-s,0);x.fillStyle=R()<.5?'#3f7f2e':'#56993b';x.fill();flat();x.strokeStyle='#cbe8a866';x.lineWidth=2;x.beginPath();x.moveTo(-s,0);x.lineTo(s,0);x.stroke()})],
+   [/lime/,()=>each(2,205,()=>{x.beginPath();x.moveTo(0,0);x.arc(0,0,55,.2,2.2);x.closePath();x.fillStyle='#c9e36a';x.fill();flat();x.strokeStyle='#4f8a1f';x.lineWidth=8;x.beginPath();x.arc(0,0,55,.2,2.2);x.stroke()})]
+  ];
+  for(const[re,draw]of T)if(has(re)&&!(/toastie|croque/i.test(r.n)&&!/leaves|basil/.test(re.source)))draw();
+  if(/\bdal\b/i.test(r.n)){each(1,25,()=>{x.strokeStyle='#fbf6ea';x.lineWidth=17;x.lineCap='round';x.beginPath();for(let a=0;a<11;a+=.3)x.lineTo(Math.cos(a)*a*9,Math.sin(a)*a*9);x.stroke()});each(14,150,()=>{oval(0,0,20,10,0,'#4a8a32')})}
+  flat();for(let i=0;i<240;i++){const[px,py]=spot(215);disc(px,py,rnd(.6,2),R()<.5?'#2a1c1066':'#c8501e66')}
+  x.restore();
+  g=x.createRadialGradient(S*.3,S*.22,40,S/2,S/2,S*.75);g.addColorStop(0,'rgba(255,244,214,.16)');g.addColorStop(1,'rgba(20,8,0,.22)');x.fillStyle=g;x.fillRect(0,0,S,S);
+  return ART[key]=c.toDataURL('image/jpeg',.86);
+}
+const BUILD='web';
+const DAYS=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+const byId=Object.fromEntries(RECIPES.map(r=>[r.id,r]));
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const DINNER_ONLY=new Set(['vongole','sunday_steak','burgers','beef_stew','roast_chicken','chicken_sweet_potato_greens','salmon_burrata','beans_seabass']);
+const FISH=/salmon|sea bass|hake|cod|prawn|mackerel|tuna|clam/i,PULSE=/lentil|chickpea|black bean|kidney|cannellini|butter bean|edamame|hummus/i;
+function classify(r){
+  const has=(re,min=1)=>r.ing.filter(i=>re.test(i[0])).reduce((a,i)=>a+i[1],0)>=min;
+  r.fish=has(FISH);r.oily=has(/salmon|mackerel/i);r.red=has(/steak|beef|pork/i);r.legume=has(PULSE,100);
+  r.veg=!r.fish&&!r.red&&!has(/chicken|turkey/i);
+  r.prot=r.fish?'fish':r.red?'red':has(/turkey/i)?'turkey':has(/chicken(?! stock)/i,200)?'chicken':has(/egg/i,200)?'eggs':'pulses';
+  r.slot=DINNER_ONLY.has(r.id)?'d':'ld';
+  r.keeps=!r.fish&&!r.red&&r.id!=='burgers'&&!/ciabatta|piadina|wrap|salad|quesadilla|toastie|croque|pizza/i.test(r.n);
+  return r;
+}
+RECIPES.forEach(classify);
+
+/* ---- food intolerances: swap what can be swapped, drop the dish if it can't ---- */
+const DIETS={gluten:'Gluten-free',dairy:'Dairy-free',nuts:'Nut-free',egg:'Egg-free',fish:'No fish',meat:'No meat',tomato:'No tomato',garlic:'No garlic'};
+const CHICK='Chickpeas (tin, drained)';
+const no=()=>false;
+const SUBS={
+ tomato:[[/tomato|passata/i,()=>null],[/ketchup|salsa|harissa/i,no]],
+ garlic:[[/garlic/i,()=>null],[/hummus/i,CHICK,'Cupboard'],[/pesto|aioli/i,no]],
+ gluten:[[/gluten-free/i,null],[/spaghetti|pasta|orzo/i,'Gluten-free pasta'],[/couscous/i,'Quinoa'],[/sourdough|ciabatta|bun/i,'Gluten-free bread','Bakery'],[/wrap|piadina/i,'Gluten-free wraps','Bakery'],[/soy sauce/i,'Tamari (gluten-free)'],[/stock/i,'Gluten-free stock'],[/oats/i,'Gluten-free oats'],[/flour|bread|noodle|barley|bulgur|pastry|gnocchi|cracker|beer|panko/i,no]],
+ dairy:[[/dairy-free|soya|almond milk|oat milk|coconut|peanut butter|butter bean/i,null],[/yogurt/i,'Soya yogurt'],[/parmesan/i,'Nutritional yeast','Cupboard',.4],[/mozzarella|feta/i,'Dairy-free cheese'],[/burrata/i,'Avocado','Fruit & veg'],[/cheese|cambozola|cheddar|ricotta|halloumi|goat|brie|camembert|gorgonzola|gruy|milk|butter|cream|ghee/i,no]],
+ nuts:[[/coconut|butternut|nutmeg/i,null],[/pistachio|^almonds/i,'Pumpkin seeds'],[/peanut butter/i,'Sunflower seed butter'],[/almond milk/i,'Soya milk'],[/nut|almond|cashew|pecan|pesto|praline/i,no]],
+ egg:[[/^eggs/i,g=>g>=100?false:null],[/\begg|mayo/i,no]],
+ fish:[[/clam|prawn|mussel|squid|crab|anchov|octopus/i,no],[FISH,CHICK,'Cupboard'],[/fish|trout|sardine|haddock/i,no]],
+ meat:[[/steak|beef|pork|ham\b|bacon|chorizo|sausage|lamb|duck|prosciutto|salami|pancetta/i,no],[/chicken stock/i,'Vegetable stock','Cupboard'],[/turkey mince/i,'Green lentils (tin, drained)','Cupboard'],[/chicken|turkey/i,CHICK,'Cupboard'],[/mince/i,no]]
+};
+const BEANS={'Chickpeas (tin, drained)':1,'Green lentils (tin, drained)':1};
+function adapt(r,diet=prefs.diet||[]){
+  let ok=!(r.tom&&diet.includes('tomato'));const swaps=[],ing=[];
+  if(diet.includes('meat')&&r.id==='burgers')ok=false;
+  for(let [n,g,sec] of r.ing){
+    const orig=n;let drop=false;
+    for(const d of diet)for(const [re,to,s,f] of SUBS[d]){
+      if(!re.test(n))continue;
+      if(to===null)break;
+      if(typeof to==='function'){const x=to(g);if(x===false)ok=false;else{drop=true;swaps.push('Leave out the '+n.toLowerCase())}}
+      else if(to!==n){swaps.push(to+' instead of '+n.toLowerCase());if(BEANS[to])g=Math.min(g,480);g*=f||1;n=to;sec=s||sec}
+      break;
+    }
+    if(!drop)ing.push([n,g,sec,orig]);
+  }
+  if(avoided().some(w=>ing.some(i=>singular(i[0]).includes(w))))ok=false;
+  return {ok,ing,swaps:[...new Set(swaps)]};
+}
+const allowed=r=>adapt(r).ok;
+const singular=t=>t.toLowerCase().replace(/\(.*?\)/g,'').trim().split(/\s+/).map(w=>w.replace(/(oes|ies)$/,m=>m==='oes'?'o':'y').replace(/([^s])s$/,'$1')).join(' ');
+const avoided=()=>String(prefs.avoid||'').split(/,|\band\b/).map(singular).filter(w=>w.length>2);
+const mark=id=>marks[id]||{};
+const setMark=(id,o)=>{marks[id]={...mark(id),...o};store.set('marks',marks)};
+const plannable=r=>allowed(r)&&!r.tom&&!mark(r.id).hide;
+
+const store={get(k,d){try{return JSON.parse(localStorage.getItem('olla:'+k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem('olla:'+k,JSON.stringify(v))}catch(e){}}};
+function monday(off){const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()-(d.getDay()+6)%7+off*7);return d}
+const key=d=>d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
+const fmt=d=>d.toLocaleDateString('en-IE',{day:'numeric',month:'short'});
+let tab='tonight',off=0,filter='All',query='';
+const HOME=BUILD==='claude'; /* the private copy keeps the settings it already had; the public one starts neutral */
+let prefs=store.get('prefs',null)||(HOME?{clams:true,steak:true,diet:['tomato','garlic'],v2:1}:{diet:[]});
+prefs={lunch:'some',portions:3,lunchPortions:3,fresh:4,wk:35,avoid:'',title:'',theme:'auto',shops:true,boost:true,...prefs};
+if(HOME&&!prefs.v2){prefs.diet=[...new Set([...(prefs.diet||[]),'tomato','garlic'])];prefs.v2=1}
+prefs.cuis??=HOME?['Peruvian','Italian','French']:[];
+if(!prefs.fixed){prefs.fixed={};if(prefs.clams)prefs.fixed['5d']='vongole';if(prefs.steak)prefs.fixed['6d']='sunday_steak';delete prefs.clams;delete prefs.steak}
+if(HOME)prefs.setup=1;
+const savePrefs=()=>store.set('prefs',prefs);savePrefs();
+let marks=store.get('marks',{}),own=store.get('own',[]);
+const week=(o=off)=>{const w=store.get('w:'+key(monday(o)),{m:{},ticks:{},extra:[]});for(const [k,v] of Object.entries(w.m))if(!byId[v.id])delete w.m[k];return w};
+const save=w=>store.set('w:'+key(monday(off)),w);
+
+/* ---- generator ---- */
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const LEFT={none:[],some:[1,3],most:[1,2,3,4]};
+function candidate(locked,recent){
+  const m={...locked},used=new Set(Object.values(m).filter(v=>!v.left).map(v=>v.id));
+  const put=(k,id)=>{if(!m[k]){m[k]={id};used.add(id)}};
+  const regular=new Set(Object.values(prefs.fixed));
+  for(const [k,id] of Object.entries(prefs.fixed))if(byId[id]&&allowed(byId[id])&&!used.has(id))put(k,id);
+  const choose=(slot,day)=>{
+    const base=RECIPES.filter(r=>r.slot.includes(slot)&&plannable(r)&&!used.has(r.id)&&!regular.has(r.id));
+    let pool=day<5?base.filter(r=>r.t<=(slot==='l'?25:+prefs.wk)):base;
+    if(!pool.length)pool=base.length?base:RECIPES.filter(r=>r.slot.includes(slot)&&plannable(r));
+    if(!pool.length)pool=RECIPES.filter(plannable);if(!pool.length)return null;
+    if(!+prefs.fresh){const t=pool.filter(r=>r.src==='tested');if(t.length)pool=t}
+    const fresh=pool.filter(r=>!recent.has(r.id));
+    const from=fresh.length>5?fresh:pool;return pick([...from,...from.filter(r=>mark(r.id).fav),...from.filter(r=>mark(r.id).fav)]);
+  };
+  for(let d=0;d<7;d++){const k=d+'d';if(!m[k]){const c=choose('d',d);if(c)put(k,c.id)}}
+  for(let d=0;d<7;d++){const k=d+'l';if(m[k])continue;
+    const prev=d&&m[(d-1)+'d'];
+    if(prev&&LEFT[prefs.lunch].includes(d)&&byId[prev.id].keeps)m[k]={id:prev.id,left:true};
+    else{const c=choose('l',d);if(c)put(k,c.id)}}
+  return m;
+}
+function stats(m){
+  const s={fish:0,oily:0,legume:0,red:0,filled:0,fresh:0};
+  for(const v of Object.values(m)){const r=byId[v.id];if(!r)continue;s.filled++;if(r.src==='try'&&!v.left)s.fresh++;for(const k of ['fish','oily','legume','red'])if(r[k])s[k]++}
+  return s;
+}
+function penalty(m){
+  const s=stats(m);
+  const nofish=(prefs.diet||[]).includes('fish');
+  let p=(nofish?0:Math.abs(s.fish-2)*6+(s.oily<1?20:0))+Math.max(0,6-s.legume)*8+Math.max(0,s.red-1)*40+Math.abs(s.fresh-prefs.fresh)*5;
+  for(const v of Object.values(m)){const r=byId[v.id];if(r)p+=Math.max(0,35-r.p)*.3-(prefs.cuis.includes(r.c)?2:0)-(mark(r.id).fav?2:0)}
+  for(let d=0;d<6;d++){const a=byId[m[d+'d']?.id],b=byId[m[(d+1)+'d']?.id];if(a&&b&&a.prot===b.prot&&a.prot!=='pulses')p+=5}
+  for(let d=0;d<7;d++){const a=byId[m[d+'l']?.id],b=byId[m[d+'d']?.id];if(a&&b&&a.prot===b.prot&&!m[d+'l'].left)p+=2}
+  return p;
+}
+function generate(){
+  const w=week(),locked={};
+  for(const [k,v] of Object.entries(w.m))if(v.lock)locked[k]=v;
+  const recent=new Set(Object.values(week(off-1).m).map(v=>v.id));
+  let best,score=1e9;
+  for(let i=0;i<600;i++){const c=candidate(locked,recent),p=penalty(c);if(p<score){best=c;score=p}}
+  w.m=best;w.ticks={};save(w);render();
+}
+function swap(k){
+  const w=week(),slot=k.slice(1),used=new Set(Object.values(w.m).map(v=>v.id));
+  let pool=RECIPES.filter(r=>r.slot.includes(slot)&&plannable(r)&&!used.has(r.id)&&(+k[0]>4||r.t<=(slot==='l'?25:+prefs.wk)));
+  if(!pool.length)pool=RECIPES.filter(r=>plannable(r)&&r.id!==w.m[k]?.id);if(!pool.length)return;
+  const cur=byId[w.m[k]?.id];
+  const same=cur?pool.filter(r=>r.fish===cur.fish&&r.legume===cur.legume&&r.red===cur.red):[];
+  w.m[k]={id:pick(same.length>2?same:pool).id};
+  dropStale(w,k);save(w);render();
+}
+/* a next-day leftover lunch cannot outlive the dinner it came from */
+function dropStale(w,k){
+  if(k[1]!=='d')return;const n=(+k[0]+1)+'l';
+  if(w.m[n]?.left&&w.m[n].id!==w.m[k]?.id){
+    const used=new Set(Object.values(w.m).map(v=>v.id));
+    const c=pick(RECIPES.filter(r=>r.slot.includes('l')&&plannable(r)&&r.t<=25&&!used.has(r.id)));if(c)w.m[n]={id:c.id};else delete w.m[n];
+  }
+}
+
+/* ---- shopping ---- */
+const CUPBOARD=/olive oil|oil$|paprika|cumin|oregano|soy sauce|vinegar/i;
+const TINS=/\(tin|\(jar/i;
+function amount(name,g){
+  if(g<=2)return 'some';
+  if(/^eggs/i.test(name))return Math.ceil(g/55-.01)+' eggs';
+  if(TINS.test(name)){const size=/chopped/i.test(name)?400:240,n=Math.ceil(g/size-.05);return n+(/jar/i.test(name)?' jar':' tin')+(n>1?'s':'')}
+  if(/stock/i.test(name))return Math.round(g)+' ml';
+  return g>=1000?(Math.ceil(g/50)*50/1000)+' kg':Math.ceil(g/5-.01)*5+' g';
+}
+const clean=n=>n.replace(/\s*\((tin|jar)[^)]*\)/i,'');
+function shopping(w){
+  const map={};
+  for(const [k,v] of Object.entries(w.m)){const r=byId[v.id];if(!r)continue;const serves=k[1]==='l'?prefs.lunchPortions??3:prefs.portions;if(!serves)continue;
+    for(const [n,g,sec] of adapt(r).ing){const s=CUPBOARD.test(n)?'Check the cupboard':sec;
+      const it=map[n]??={n,s,g:0,why:new Set()};it.g+=g*serves/3;it.why.add(r.n)}
+    const b=prefs.boost!==false&&boost(r);if(b){const it=map[b.n]??={n:b.n,s:b.sec,g:0,why:new Set()};it.g+=b.g*serves;it.why.add(r.n)}}
+  return Object.values(map);
+}
+const ORDER=['Fruit & veg','Fish counter','Meat & poultry','Dairy & eggs','Bakery','Cupboard','Frozen','Added','Check the cupboard'];
+function listText(w){
+  const items=shopping(w);(w.extra||[]).forEach(n=>items.push({n,s:'Added',g:0}));
+  return ORDER.map(s=>{const l=items.filter(i=>i.s===s&&!w.ticks[i.n]);return l.length?s.toUpperCase()+'\n'+l.map(i=>'- '+clean(i.n)+(i.g?': '+amount(i.n,i.g):'')).join('\n'):''}).filter(Boolean).join('\n\n');
+}
+function weekText(w){return 'Week of '+fmt(monday(off))+'\n'+DAYS.map((d,i)=>d+': '+['l','d'].map(s=>{const v=w.m[i+s];return (s==='l'?'lunch ':'dinner ')+(v?byId[v.id].n+(v.left?' (leftovers)':''):'-')}).join(' | ')).join('\n')}
+/* method text: {t:..} shows only with tomato in the dish, {g:..} only with garlic ({g:a/b} falls back to b); {v:300:ml} scales with portions */
+const tidy=(t,n=3)=>String(t).replace(/\{([tg]):([^}]*)\}/g,(_,k,x)=>{const [a,b='']=x.split('/');return (prefs.diet||[]).includes(k==='t'?'tomato':'garlic')?b:a}).replace(/\{v:(\d+):(\w+)\}/g,(_,q,u)=>{const x=q*n/3;return x>=1000?+(x/1000).toFixed(1)+(u==='ml'?' litres':' kg'):Math.round(x/10)*10+' '+u}).replace(/\b1 litres/,'1 litre');
+/* ---- prices: [pack size in grams, euro] options per store, read online 29 Dec 2026. null = not found or not checked ---- */
+const PRICED='29 Dec 2026', STORES=['Dunnes','Tesco','SuperValu'];
+const P={
+'Spaghetti':[[[500,.75]],[[500,.59],[1000,1.19]],[[500,1.5],[1000,1.18]]],
+'Garlic':[[[90,1.09],[45,.79]],[[160,1.19],[40,.55]],[[40,.39]]],
+'Parsley':[[[30,1.79]],[[37,1.09]],[[25,1]]],
+'Cherry tomatoes':[[[250,1.09]],[[300,2.89],[250,2.75]],[[250,1.09]]],
+'Lime':[[[210,1.09],[70,.49]],[[280,1.13],[70,.49]],[[210,.85],[70,.49]]],
+'Steak (sirloin)':[[[200,4.69],[400,7.99],[720,14.29]],[[200,5],[454,7.93],[720,15.49]],[[420,8.2],[100,2.5]]],
+'Potatoes':[[[2500,4.99],[1000,1.99]],[[2000,3.29],[1000,1.49]],[[2000,3.99],[1000,1.59]]],
+'Green beans':[[[220,1]],[[220,1.09]],[[220,1.25]]],
+'Eggs':[[[660,4.35],[330,2.25]],[[660,4.35],[330,2.25]],[[660,4.35],[330,2.25]]],
+'Chicken breast':[[[970,11.49],[440,6.29]],[[996,12.18],[500,6.49]],[[1000,11.95],[500,6.49]]],
+'Chicken thighs':[[[500,4.79]],[[420,3.69]],[[400,3.69]]],
+'Mixed salad leaves':[[[140,1.99]],[[170,.99]],[[85,.99]]],
+'Salmon fillets':[[[600,10.99],[440,9.99]],[[440,8]],[[480,8.79]]],
+'Quinoa':[[[300,1.09]],[[300,1.09]],[[300,1.09]]],
+'Broccoli':[[[350,1.69]],[[350,1.21]],[[500,.6]]],
+'Cannellini beans (tin, drained)':[[[240,.85]],[[240,.75]],[[240,1.55]]],
+'Brown rice':[[[1000,1.3]],[[1000,1.3]],[[1000,1.25]]],
+'Red onion':[[[750,.99]],[[750,.99]],[[750,.99]]],
+'Tomatoes':[[[500,1.29]],[[500,1.39]],[[500,1.29]]],
+'Chopped tomatoes (tin)':[[[400,.49]],[[400,.49]],[[400,.45]]],
+'Onions':[[[1000,.49]],[[1000,1.29]],[[450,1.49]]],
+'Carrots':[[[1000,.49]],[[500,.89]],[[1000,.49]]],
+'Basil':[[[20,1]],[[25,.99]],[[20,1]]],
+'Sourdough':[[[740,3.99]],[[600,1.6]],[[400,2.75]]],
+'Piadina wraps':[[[300,2.16]],[[300,1.6]],[[370,2.39]]],
+'Mushrooms':[[[250,1.15]],[[250,1.19],[300,1.29]],[[200,.95]]],
+'Mozzarella':[[[275,1.82]],[[250,1.65]],[[200,1.35],[400,2.85]]],
+'Peppers':[[[500,2.29]],[[500,2.29]],[[500,2.29]]],
+'Butter beans (jar)':[[[240,1]],[[240,1.45]],[[240,1.55]]],
+'Sweetcorn (frozen)':[[[750,.97]],[[907,1.2]],[[500,1]]],
+'Feta':[[[200,1.45]],[[200,1.45]],[[200,4.4]]],
+'Ciabatta':[[[320,2.55]],[[320,2.2]],[[250,1.89]]],
+'Courgette':[[[200,.75]],[[200,.75]],[[200,.79]]],
+'Ginger':[[[175,.99]],[[100,.5]],[[50,.27]]],
+'Pistachios':[[[90,3.55]],[[100,4]],[[100,3.99]]],
+'Peas (frozen)':[[[450,1]],[[900,.89]],[[750,.74]]],
+'Parmesan':[[[80,1.66]],[[100,2.09]],[[70,1.45]]],
+'Wholemeal wraps':[[[370,1]],[[320,1.39]],[[370,2.39]]],
+'Black beans (tin, drained)':[[[240,1]],[[240,.85]],[[240,1.55]]],
+'Avocado':[[[100,.79]],[[100,1.09]],[[200,2.59]]],
+/* outside the sample week: Tesco not checked */
+'Almonds':[[[100,1.6]],null,[[200,1.85]]],'Blueberries':[[[150,2.19]],null,[[200,5]]],'Burrata':[[[290,4.75]],null,[[125,3.49]]],
+'Celery':[[[400,.99]],null,[[400,1.05]]],'Chicken legs (bone-in)':[[[815,3.19]],null,[[1200,3.99]]],'Chickpeas (tin, drained)':[[[240,.44]],null,[[240,.43]]],
+'Coriander':[[[30,1]],null,[[30,1.69]]],'Cucumber':[[[300,1.09]],null,[[300,.95]]],'Dairy-free cheese':[null,null,[[200,3.99]]],
+'Edamame (frozen)':[[[300,1.79]],null,[[200,2.5]]],'Gluten-free bread':[[[400,3.8]],null,[[550,3.95]]],'Gluten-free pasta':[[[400,2.62],[500,3]],null,[[400,3.79]]],
+'Gluten-free wraps':[[[240,4.29]],null,[[250,4.29]]],'Greek yogurt':[[[450,2.5]],null,[[500,2.49]]],'Green lentils (tin, drained)':[[[240,1.36]],null,[[240,1]]],
+'Hake fillets':[[[420,6],[250,3.59]],null,null],'Hummus':[[[200,.75]],null,[[280,2]]],'Lettuce':[[[250,1.09]],null,[[250,.99]]],
+'Nutritional yeast':[[[100,5.49]],null,null],'Parsnips':[[[500,.49]],null,[[500,.49]]],'Passata':[[[500,.62]],null,[[500,.59]]],
+'Pumpkin seeds':[[[150,2.45]],null,[[200,1.16]]],'Red lentils (dry)':[[[500,.99]],null,[[500,.99]]],'Sea bass fillets':[[[90,3]],null,[[200,6]]],
+'Sourdough buns':[[[300,2.35]],null,[[280,2.79]]],'Soya yogurt':[[[500,2.5]],null,[[500,2.99]]],'Sweet potatoes':[[[750,1]],null,[[800,1.08]]],
+'Tamari (gluten-free)':[[[250,2.89]],null,null],'Tuna (tin, drained)':[[[110,.85]],null,[[110,.85]]],'Turkey mince':[[[400,5.29]],null,[[275,3.39]]],
+'Whole chicken':[[[1500,5.49]],null,[[1600,5.29]]],'Wholewheat pasta':[[[500,1.05]],null,[[500,1.05]]]
+};
+const cost=(opts,g)=>opts&&Math.min(...opts.map(([s,e])=>Math.max(1,Math.ceil(g/s-.05))*e));
+const eur=n=>'€'+n.toFixed(2);
+function compare(w){
+  const items=shopping(w).filter(i=>i.s!=='Check the cupboard'&&!w.ticks[i.n]);
+  const rows=items.map(i=>({n:i.n,c:[0,1,2].map(s=>P[i.n]?.[s]?cost(P[i.n][s],i.g):null)}));
+  const all=rows.filter(r=>r.c.every(x=>x!=null)),rest=rows.filter(r=>!r.c.every(x=>x!=null));
+  const shops=STORES.map((name,s)=>{const goods=all.reduce((a,r)=>a+r.c[s],0);const off=name==='Dunnes'?Math.min(3,Math.floor(goods/50))*10:0;
+    return {name,goods,off,low:goods-off+4,high:goods-off+8}});
+  return {rows,all,rest,shops};
+}
+function priceCard(){
+  const {all,rest,shops}=compare(week());if(!all.length)return '';
+  const best=Math.min(...shops.map(s=>s.low)),next=shops.map(s=>s.low).sort((a,b)=>a-b)[1];
+  return `<h3 class="sec">Price check</h3><div class="shops">${shops.map(s=>`<div class="${s.low===best?'win':''}"><small>${s.name}</small><b>${eur(s.low)}</b><small>to ${eur(s.high)}</small></div>`).join('')}</div>
+  <p class="mute">${shops.find(s=>s.low===best).name} is cheapest by ${eur(next-best)}. Delivered, for the ${all.length} unticked items priced at all three, using each shop's delivery slot range of about €4 to €8.${rest.length?` <b>Not in these totals:</b> ${rest.map(r=>esc(clean(r.n).toLowerCase())).join(', ')}.`:''}</p>
+  <details class="opts"><summary>How this is worked out</summary>
+  <table class="pt"><tr><th></th>${STORES.map(s=>`<th>${s}</th>`).join('')}</tr>${all.map(r=>{const m=Math.min(...r.c);return `<tr><td>${esc(clean(r.n))}</td>${r.c.map(c=>`<td class="${c===m?'low':''}">${c.toFixed(2)}</td>`).join('')}</tr>`}).join('')}
+  <tr><td>Groceries</td>${shops.map(s=>`<td>${s.goods.toFixed(2)}</td>`).join('')}</tr><tr><td>Money off</td>${shops.map(s=>`<td>${s.off?'−'+s.off:'0'}</td>`).join('')}</tr></table>
+  <p class="mute">Online prices read on ${PRICED}; they change weekly. Whole packs, cheapest standard option, no loyalty-card prices, not organic. Dunnes takes €10 off every €50, up to €30. SuperValu gives €20 off a first online order over €80, not counted here. Tesco's delivery fee is a typical figure, not read from a slot. SuperValu prices are from one store and may differ at yours. SuperValu piadinas are priced as wraps.</p></details>`;
+}
+/* ---- fridge photo: Claude reads the picture and suggests what to cook ---- */
+let sampler=null,fridge={state:'idle'};
+window.claude?.use?.('sample').then(s=>{sampler=s;if(tab==='tonight')render()}).catch(()=>{});
+function fridgeCard(){
+  if(!sampler)return '';
+  const f=fridge;
+  let out=`<label class="big wide photo">${f.state==='busy'?'Looking at your photo…':'Or photograph the fridge'}<input type="file" accept="image/*" id="photo" ${f.state==='busy'?'disabled':''} hidden></label>`;
+  if(f.state==='error')out+=`<p>${esc(f.msg)}</p>`;
+  if(f.state==='done'){
+    out+=`<p class="mute">I can see: ${esc(f.seen.join(', ')||'nothing I could identify')}. Check this against the fridge, and check labels.</p>`;
+    out+=f.picks.map(p=>`<div class="meal">${img(byId[p.id])}<button class="name" data-act="open" data-id="${p.id}"><b>${esc(byId[p.id].n)}</b><small>${p.missing.length?'Need: '+esc(p.missing.join(', ')):'You have the main ingredients'}</small></button></div>`).join('');
+    if(f.idea)out+=`<details class="get idea"><summary>New idea: ${esc(f.idea.name)}</summary><p>${esc(f.idea.ingredients.join(', '))}</p><ol>${f.idea.steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol></details>`;
+  }
+  return out;
+}
+const shrink=async file=>{const b=await createImageBitmap(file),k=Math.min(1,1280/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=b.width*k;c.height=b.height*k;c.getContext('2d').drawImage(b,0,0,c.width,c.height);return new Promise(ok=>c.toBlob(ok,'image/jpeg',.85))};
+function banned(){const d=prefs.diet||[];return ['chilli','chili',...avoided(),...(d.includes('tomato')?['tomato','passata']:[]),...(d.includes('garlic')?['garlic','hummus']:[])]}
+async function readFridge(file){
+  fridge={state:'busy'};render();
+  try{
+    const list=RECIPES.filter(plannable).map(r=>r.id+': '+r.n+' ['+adapt(r).ing.map(i=>clean(i[0])).join(', ')+']').join('\n');
+    const rules=['no chilli','only very small amounts of garlic and tomato',...(prefs.diet||[]).map(d=>DIETS[d]),...avoided().map(w=>'no '+w)].join('; ');
+    const prompt=`This is a photo of a family's fridge or cupboard. List the food you can actually see; do not guess at hidden items. Then pick up to 3 recipes from the list that use most of it and name what is missing (ignore oil, salt and dried spices). Also give one quick new family dinner idea from what is visible. ${STYLE} Rules that apply to everything: ${rules}.
+Reply as JSON only: {"seen":["..."],"picks":[{"id":"recipe_id","missing":["..."]}],"idea":{"name":"...","ingredients":["..."],"steps":["..."]}}
+Recipes:
+${list}`;
+    const r=await sampler.json(prompt,{images:[await shrink(file)]});
+    const words=x=>(Array.isArray(x)?x:[]).map(String);
+    let idea=r.idea&&{name:String(r.idea.name||''),ingredients:words(r.idea.ingredients),steps:words(r.idea.steps)};
+    if(idea&&(!idea.steps.length||banned().some(w=>JSON.stringify(idea).toLowerCase().includes(w))))idea=null;
+    fridge={state:'done',seen:words(r.seen),picks:(Array.isArray(r.picks)?r.picks:[]).filter(p=>byId[p.id]&&plannable(byId[p.id])).slice(0,3).map(p=>({id:p.id,missing:words(p.missing)})),idea};
+  }catch(e){fridge={state:'error',msg:e?.code==='not_granted'?'Photo suggestions need your permission to ask Claude.':e?.code==='rate_limited'?'Too many requests just now. Try again in a minute.':'That photo could not be read. Try another.'}}
+  render();
+}
+document.addEventListener('change',e=>{if(e.target.id==='photo'&&e.target.files[0])readFridge(e.target.files[0])});
+/* ---- use it up: type what's left over ---- */
+let left={q:'',busy:false,idea:null,msg:''};
+const CHEESE=/cambozola|cambazola|cambazole|brie|camembert|blue cheese|gorgonzola|cheddar|gruy|goat|emmental|cheese|taleggio|fontina/i;
+const tokens=()=>[...new Set(left.q.split(/,|\band\b|\n/i).map(singular).map(t=>/cambaz/.test(t)?'cambozola':t).filter(t=>t.length>2))];
+function leftHits(){
+  const T=tokens();if(!T.length)return [];
+  return RECIPES.filter(r=>allowed(r)&&!mark(r.id).hide).map(r=>{
+    const ing=adapt(r).ing.filter(i=>!CUPBOARD.test(i[0])),nm=ing.map(i=>singular(i[0])),isT=/toastie|croque/i.test(r.n);
+    const got=T.filter(t=>nm.some(n=>n.includes(t))||(isT&&CHEESE.test(t)));
+    const need=ing.filter((i,k)=>!T.some(t=>nm[k].includes(t)||(CHEESE.test(t)&&CHEESE.test(nm[k])))).map(i=>clean(i[0]).replace(/\s*\(.*?\)/g,'').toLowerCase());
+    return {r,got,need,s:got.length*10-need.length-r.t/30+(isT&&T.some(t=>CHEESE.test(t))?8:0)+T.filter(t=>nm.some(n=>n.includes(t))).length*6};
+  }).filter(h=>h.got.length).sort((a,b)=>b.s-a.s).slice(0,4);
+}
+const COMMON=['Eggs','Chicken','Salmon','Mushrooms','Courgette','Peppers','Leaves','Feta','Mozzarella','Yogurt','Chickpeas','Potatoes'];
+function useUpCard(){
+  const hits=leftHits(),T=tokens();
+  return `<h3 class="sec">What have you got?</h3><form id="useup" class="row"><input type="text" id="leftq" placeholder="e.g. cambozola, courgettes" value="${esc(left.q)}" aria-label="Ingredients to use, separated by commas" autocomplete="off"><button class="primary">Find</button></form>
+  <div class="pills scroll">${COMMON.map(c=>`<button data-act="have1" data-v="${c}" aria-pressed="${T.includes(singular(c))}">${c}</button>`).join('')}</div>`
+  +hits.map(({r,need})=>`<div class="meal">${img(r)}<button class="name" data-act="open" data-id="${r.id}"><b>${esc(r.n)}</b><small>${r.t} min${need.length?' · need '+esc(need.slice(0,4).join(', '))+(need.length>4?' and '+(need.length-4)+' more':''):' · you have the main things'}</small></button></div>`).join('')
+  +(T.length?(hits.length?'':'<p class="mute">No recipe here uses that. Try a simpler name, such as “cheese” or “beans”.</p>')+(sampler?`<button class="big wide" data-act="askLeft" ${left.busy?'disabled':''}>${left.busy?'Thinking…':'Ask Claude for another idea'}</button>`:''):'')
+  +(left.msg?`<p>${esc(left.msg)}</p>`:'')
+  +(left.idea?`<details class="get idea" open><summary>${esc(left.idea.name)}</summary><p>${esc(left.idea.ingredients.join(', '))}</p><ol>${left.idea.steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol></details>`:'');
+}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-act=have1]');if(!t)return;const v=t.dataset.v,T=left.q.split(',').map(s=>s.trim()).filter(Boolean),i=T.findIndex(x=>singular(x)===singular(v));i<0?T.push(v):T.splice(i,1);const x=t.parentElement.scrollLeft;left={q:T.join(', '),busy:false,idea:null,msg:''};render();document.querySelector('#useup+.pills').scrollLeft=x});
+const STYLE='Favour plenty of protein. The family cooks mainly Peruvian and Italian food, also French; meals must be quick and family friendly. Leftover cheese usually wants a toastie.';
+async function askLeft(){
+  left.busy=true;left.msg='';left.idea=null;render();
+  try{
+    const rules=['no chilli','only very small amounts of garlic and tomato',...(prefs.diet||[]).map(d=>DIETS[d]),...avoided().map(w=>'no '+w)].join('; ');
+    const r=await sampler.json(`Suggest one quick dish that uses up this leftover: ${JSON.stringify(left.q.slice(0,80))}. ${STYLE} Rules: ${rules}. Reply as JSON only: {"name":"...","ingredients":["..."],"steps":["..."]}`);
+    const idea={name:String(r.name||''),ingredients:(r.ingredients||[]).map(String),steps:(r.steps||[]).map(String)};
+    if(!idea.steps.length||banned().some(w=>JSON.stringify(idea).toLowerCase().includes(w)))left.msg='That idea broke one of your rules, so I hid it. Try again.';else left.idea=idea;
+  }catch(e){left.msg=e?.code==='rate_limited'?'Too many requests just now. Try again in a minute.':'No idea came back. Try again.'}
+  left.busy=false;render();
+}
+document.addEventListener('submit',e=>{if(e.target.id!=='useup')return;e.preventDefault();e.stopImmediatePropagation();left={q:$('#leftq').value,busy:false,idea:null,msg:''};render()},true);
+document.addEventListener('click',e=>{if(e.target.closest('[data-act=askLeft]'))askLeft()});
+/* ---- protein and calories, family, what to eat next ---- */
+/* typical values per 100 g as bought: [kcal, protein] */
+const PER100={'almonds':[600,21],'avocado':[160,2],'basil':[23,3],'beetroot':[45,1.7],'black beans':[105,7],'blueberries':[57,.7],'broccoli':[35,3],'brown rice':[355,7.5],'burrata':[300,13],'butter beans':[100,7],'cambozola':[400,14],'cannellini':[105,7],'carrots':[40,.9],'celery':[15,.7],'cherry tomatoes':[20,1],'chicken breast':[110,23],'chicken legs':[140,13],'chicken thighs':[130,19],'whole chicken':[140,13],'chickpeas':[130,7],'chopped tomatoes':[25,1.2],'ciabatta':[270,9],'clams':[25,4.5],'coriander':[23,2],'courgette':[18,1.8],'cucumber':[15,.7],'cumin':[375,18],'dijon':[150,7],'edamame':[125,11],'eggs':[131,12.6],'feta':[265,16],'garlic':[130,6],'ginger':[80,1.8],'greek yogurt':[97,9],'soya yogurt':[65,4],'cottage cheese':[90,11],'green beans':[31,1.8],'green lentils':[100,8],'hake':[85,18],'hummus':[300,7],'lettuce':[15,1.2],'lime':[30,.7],'leaves':[20,2],'mozzarella':[260,18],'dairy-free cheese':[280,2],'mushrooms':[22,3],'olive oil':[884,0],'olives':[145,1],'onions':[40,1.1],'red onion':[40,1.1],'parmesan':[400,35],'parsley':[36,3],'parsnips':[75,1.2],'passata':[30,1.5],'peas':[75,5.5],'peppers':[26,1],'piadina':[310,8],'pistachios':[560,20],'potatoes':[77,2],'puy':[320,24],'quinoa':[368,14],'red lentils':[340,24],'salmon':[200,20],'sea bass':[120,19],'smoked paprika':[280,14],'sourdough buns':[260,9],'sourdough':[250,9],'soy sauce':[60,8],'tamari':[60,10],'spaghetti':[355,12.5],'gluten-free pasta':[355,7],'wholewheat pasta':[345,13],'steak':[170,22],'sweet potatoes':[86,1.6],'sweetcorn':[85,3],'tomatoes':[20,1],'tuna':[110,25],'turkey':[150,20],'turmeric':[310,8],'wraps':[300,9],'gluten-free bread':[250,4],'stock':[5,.5],'nutritional yeast':[380,50],'pumpkin seeds':[560,30],'sunflower':[600,20],'oats':[370,12],'soya milk':[35,3],'almond milk':[15,.5]};
+Object.assign(PER100,{'cheddar':[410,25],'cheese':[350,22],'milk':[50,3.4],'peanut butter':[600,25],'butter':[740,.6],'cream':[330,2],'flour':[350,10],'bread':[250,9],'beef':[180,20],'pork':[180,20],'bacon':[230,16],'ham':[115,19],'prawns':[75,17],'cod':[80,18],'mackerel':[230,18],'tofu':[130,13],'kidney beans':[105,7],'rice':[355,7.5],'pasta':[355,12.5],'noodles':[350,11],'couscous':[360,12],'spinach':[23,2.8],'cauliflower':[28,2],'cabbage':[27,1.3],'kale':[35,3.4],'aubergine':[20,1],'leek':[30,1.6],'lemon':[30,1],'coconut milk':[180,1.7],'honey':[320,.4],'banana':[90,1.1],'apple':[52,.3]});
+const KEYS=Object.keys(PER100).sort((a,b)=>b.length-a.length);
+const per100=n=>PER100[KEYS.find(k=>n.toLowerCase().includes(k))]||[0,0];
+function macros(r){let k=0,p=0;for(const [n,g] of adapt(r).ing){const v=per100(n);k+=v[0]*g/100;p+=v[1]*g/100}return {k:Math.round(k/30)*10,p:Math.round(p/3)}}
+function refreshMacros(){for(const r of RECIPES)Object.assign(r,macros(r))}
+
+/* a side for meals that are light on protein: grams per portion */
+const LOW=30;
+function boost(r){
+  if(r.p>=LOW)return null;
+  const off=prefs.diet||[],has=d=>off.includes(d);
+  const O={chicken:['Chicken breast',90,'Meat & poultry','meat'],tuna:['Tuna (tin, drained)',70,'Cupboard','fish'],eggs:['Eggs',110,'Dairy & eggs','egg'],cottage:['Cottage cheese',150,'Dairy & eggs','dairy'],yogurt:['Greek yogurt',170,'Dairy & eggs','dairy'],edamame:['Edamame (frozen)',120,'Frozen',null]};
+  const order=/pasta|spaghetti|pizza|toastie|piadina/i.test(r.n)?['chicken','cottage','edamame']:/soup|salad|solterito|causa|tacu|tray/i.test(r.n)?['tuna','eggs','edamame']:['yogurt','edamame'];
+  const [n,g,sec]=O[order.find(k=>!O[k][3]||!has(O[k][3]))||'edamame'];
+  return {n,g,sec,p:Math.round(per100(n)[1]*g/100),k:Math.round(per100(n)[0]*g/1000)*10};
+}
+const boostText=b=>`${b.n==='Eggs'?'2 eggs':b.g+' g '+clean(b.n).toLowerCase()} (+${b.p} g protein, +${b.k} kcal)`;
+
+/* ---- family: kept on this device only ---- */
+let family=store.get('family',[]);if(!Array.isArray(family))family=[];
+const saveFam=()=>store.set('family',family);
+const who=()=>family[prefs.who]?prefs.who:0;
+function targets(m){
+  const w=+m.kg,h=+m.cm,a=+m.age,male=m.sex==='m',act=+m.act||1.55;
+  if(!w||m.age===''||m.age==null||a<1)return null;
+  if(a<18){
+    const bmr=a<3?(male?60.9*w-54:61*w-51):a<10?(male?22.7*w+495:22.5*w+499):(male?17.5*w+651:12.2*w+746);
+    return {k:Math.round(bmr*act/50)*50,p:Math.round(w*(a<4?1.2:a<14?1.1:1))};
+  }
+  if(!h)return null;
+  const bmr=10*w+6.25*h-5*a+(male?5:-161);
+  return {k:Math.round((bmr*act+(+m.goal||0)+(m.feed?500:0))/50)*50,p:Math.round(w*(+m.ppk||1.6)+(m.feed?20:0))};
+}
+const today=()=>'log:'+key(new Date());
+const logOf=i=>(store.get(today(),{})[i]||[]).map(e=>({...e,k:+e.k||0,p:+e.p||0}));
+function addLog(i,item){const l=store.get(today(),{});(l[i]??=[]).push(item);store.set(today(),l)}
+const EXTRAS=[['Porridge with milk',300,12],['2 eggs on toast',330,19],['Greek yogurt, 170 g',165,15],['Cottage cheese, 150 g',135,17],['Glass of milk, 250 ml',120,9],['Protein shake',120,24],['Tin of tuna',120,27],['Banana',100,1],['Handful of almonds',180,6]];
+
+/* dishes that fill what is left of today */
+function suggest(need,eaten){
+  const had=new Set(eaten.map(e=>e.id));
+  return RECIPES.filter(r=>plannable(r)&&!had.has(r.id)).map(r=>{
+    const x=Math.min(1.5,Math.max(.75,Math.round(Math.min(need.p/r.p,need.k/r.k*1.1)*4)/4));
+    const short=Math.max(0,need.p-x*r.p);
+    return {r,x,short,score:short*4+Math.abs(need.k-x*r.k)/25+r.t/20};
+  }).sort((a,b)=>a.score-b.score).filter((s,i,l)=>l.findIndex(o=>o.r.prot===s.r.prot&&o.r.c===s.r.c)===i).slice(0,3);
+}
+function fuelCard(){
+  if(!family.length)return `<div class="fuel"><b>Protein and calories</b><p class="mute">Add weight and height once, and Olla works out what dinner needs to cover.</p><button data-tab="you">Set up</button></div>`;
+  const i=who(),m=family[i],t=targets(m),eaten=logOf(i);
+  const pills=family.length>1?`<div class="pills">${family.map((f,j)=>`<button data-act="f_who" data-v="${j}" aria-pressed="${j===i}">${esc(f.name||'Person '+(j+1))}</button>`).join('')}</div>`:'';
+  if(!t)return `<h3 class="sec">Today’s fuel</h3><div class="fuel">${pills}<p>${m.age!==''&&m.age!=null&&+m.age<1?'No targets for babies under one.':'Add age, weight and height under You to get targets.'}</p></div>`;
+  const k=eaten.reduce((a,e)=>a+e.k,0),p=eaten.reduce((a,e)=>a+e.p,0),need={k:t.k-k,p:t.p-p};
+  const bar=(l,v,max,u)=>`<div class="bar"><span><b>${l}</b><em>${v} of ${max}${u}</em></span><i><s style="width:${Math.min(100,v/max*100)}%"></s></i></div>`;
+  const w=week(0),planned=['l','d'].map(s=>w.m[nowDay()+s]).filter(Boolean);
+  let rec='';
+  if(need.p<=0)rec='<p><b>Protein target met.</b></p>';
+  else if(need.k<250){const b=['Cottage cheese, 150 g','Greek yogurt, 170 g','Protein shake'].filter(n=>!(prefs.diet||[]).includes('dairy')||n==='Protein shake');rec=`<p><b>${need.p} g protein short</b> with little room left. Try ${b[b.length-1].toLowerCase()}.</p>`}
+  else if(eaten.length){
+    const meal=need.k>1400?Math.round(need.k*.55):need.k,aim={k:meal,p:need.k>1400?Math.round(need.p*.55):need.p};
+    rec=`<p><b>${need.k>1400?'For your next meal':'To finish the day'}:</b> about ${aim.p} g protein in ${aim.k} kcal.</p>`+suggest(aim,eaten).map(s=>`<div class="meal">${img(s.r)}<button class="name" data-act="open" data-id="${s.r.id}"><b>${esc(s.r.n)}</b><small>${s.x===1?'1 portion':s.x+' portions'} · ${Math.round(s.x*s.r.p)} g protein · ${Math.round(s.x*s.r.k/10)*10} kcal${s.short>8?' · add a Greek yogurt after':''}</small></button><button class="round" data-act="f_tonight" data-id="${s.r.id}" aria-label="Make this tonight's dinner">+</button></div>`).join('');
+  }else rec='<p class="mute">Log breakfast or lunch and Olla suggests what to eat next.</p>';
+  return `<h3 class="sec">Today’s fuel</h3><div class="fuel">${pills}${bar('Protein',p,t.p,' g')}${bar('Calories',k,t.k,' kcal')}
+  <select data-fam="log" aria-label="Log something you ate"><option value="">I ate…</option>${planned.length?`<optgroup label="Planned today">${planned.map(v=>`<option value="r:${v.id}">${esc(byId[v.id].n)}</option>`).join('')}</optgroup>`:''}<optgroup label="Quick things">${EXTRAS.map((e,j)=>`<option value="e:${j}">${esc(e[0])}</option>`).join('')}</optgroup><optgroup label="All recipes">${RECIPES.filter(allowed).sort((a,b)=>a.n.localeCompare(b.n)).map(r=>`<option value="r:${r.id}">${esc(r.n)}</option>`).join('')}</optgroup></select>
+  ${eaten.map((e,j)=>`<button class="ate" data-act="f_del" data-v="${j}">${esc(e.n)} <small>${e.p} g · ${e.k} kcal ×</small></button>`).join('')}${rec}
+  <details><summary>Something else</summary><form id="own"><input type="text" id="ownn" placeholder="What" aria-label="What you ate"><input type="number" id="ownp" placeholder="g protein" aria-label="Grams of protein" min="0" max="200"><input type="number" id="ownk" placeholder="kcal" aria-label="Calories" min="0" max="3000"><button class="primary">Log</button></form></details></div>`;
+}
+function viewFamily(){
+  const field=(i,f,l,extra)=>`<label>${l}<input data-fam="${f}" data-i="${i}" value="${esc(family[i][f]??'')}" ${extra}></label>`;
+  const sel=(i,f,l,opts,d)=>`<label>${l}<select data-fam="${f}" data-i="${i}">${opts.map(([v,t])=>`<option value="${v}" ${String(family[i][f]??d)===String(v)?'selected':''}>${t}</option>`).join('')}</select></label>`;
+  return family.map((m,i)=>`<fieldset class="person">
+  ${field(i,'name','Name','type="text"')}${sel(i,'sex','Sex (for the estimate)',[['f','Female'],['m','Male']],'f')}
+  ${field(i,'age','Age','type="number" inputmode="numeric" min="0" max="110"')}${field(i,'kg','Weight, kg','type="number" inputmode="decimal" step="0.1" min="0"')}${field(i,'cm','Height, cm','type="number" inputmode="numeric" min="0"')}
+  ${sel(i,'act','Activity',[[1.35,'Mostly sitting'],[1.55,'Active some days'],[1.75,'Very active']],1.55)}
+  ${m.age===''||m.age==null||+m.age>=18?sel(i,'goal','Calories',[[-300,'A bit under'],[0,'Maintain'],[250,'Surplus']],0)+sel(i,'ppk','Protein, g per kg',[[1.2,'1.2 (moderate)'],[1.6,'1.6 (high)'],[2,'2.0 (very high)']],1.6)+`<label class="check"><input type="checkbox" data-fam="feed" data-i="${i}" ${m.feed?'checked':''}>Breastfeeding</label>`:''}
+  <p class="tg" id="tg${i}">${tgText(m)}</p><button data-act="f_rm" data-v="${i}">Remove</button></fieldset>`).join('')
+  +`<button class="big wide" data-act="f_add">${family.length?'Add another person':'Add a person'}</button><p class="mute">These are estimates from standard formulas, not medical advice. For children, pregnancy, breastfeeding or a health condition, check with a GP or dietitian.</p>`;
+}
+function tgText(m){const t=targets(m);return t?`<b>${t.p} g protein</b> and ${t.k} kcal a day`:(m.age!==''&&m.age!=null&&+m.age<1?'No targets for babies under one.':'Fill in age, weight and height.')}
+document.addEventListener('change',e=>{
+  const t=e.target,f=t.dataset.fam;if(!f)return;
+  if(f==='log'){const [type,v]=t.value.split(':');if(type==='e'){const [n,k,p]=EXTRAS[v];addLog(who(),{n,k,p})}else if(type==='r'){const r=byId[v];addLog(who(),{id:v,n:r.n,k:r.k,p:r.p})}render();return}
+  const i=+t.dataset.i;family[i][f]=t.type==='checkbox'?t.checked:t.value;saveFam();
+  if(f==='age')render();else $('#tg'+i).innerHTML=tgText(family[i]);
+});
+document.addEventListener('submit',e=>{if(e.target.id!=='own')return;e.preventDefault();e.stopImmediatePropagation();const p=+$('#ownp').value||0,k=+$('#ownk').value||0;if(!p&&!k)return;addLog(who(),{n:$('#ownn').value.trim()||'Other',p,k});render()},true);
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-act^=f_]');if(!t)return;const {act,v,id}=t.dataset;
+  if(act==='f_add'){family.push({name:'',age:'',kg:'',cm:''});saveFam();render()}
+  else if(act==='f_rm'){if(!t.dataset.sure){t.dataset.sure=1;t.textContent='Tap again to remove';return}family.splice(+v,1);saveFam();store.set(today(),{});render()}
+  else if(act==='f_who'){prefs.who=+v;store.set('prefs',prefs);render()}
+  else if(act==='f_del'){const l=store.get(today(),{});l[who()].splice(+v,1);store.set(today(),l);render()}
+  else if(act==='f_tonight'){const o=off;off=0;place(nowDay()+'d',id);off=o}
+  else if(act==='f_ate'){const r=byId[cur];addLog(who(),{id:r.id,n:r.n,k:r.k,p:r.p});t.textContent='Logged';t.disabled=true}
+});
+/* ---- interface ---- */
+const $=s=>document.querySelector(s);
+const nowDay=()=>(new Date().getDay()+6)%7, nowSlot=()=>new Date().getHours()<14?'l':'d';
+let cur=null,back='tonight',portions=3,cooking=false,at=0,timers=[],wake=null,showIng=false;
+const mins=s=>{const m=s.match(/(\d+)(?:-(\d+))?\s*min/);return m?+m[1]:0};
+const blurb=r=>{const l=adapt(r).ing.map(i=>clean(i[0]).replace(/\s*\(.*?\)/g,'').toLowerCase()).filter(n=>!CUPBOARD.test(n)&&n!=='garlic').slice(0,4);return l.join(', ').replace(/^./,c=>c.toUpperCase())};
+const img=(r,cls='')=>`<img class="${cls}" src="${art(r)}" alt="">`;
+
+/* which ingredients does a step use? */
+const ALIAS={pasta:/spaghetti|pasta|orzo/i,veg:/carrot|pepper|courgette|onion|celery|broccoli|peas|edamame|leaves|cucumber|leek|mushroom/i,greens:/broccoli|green beans|leaves/i,bread:/sourdough|ciabatta|bun/i,toast:/sourdough|ciabatta/i,fish:/salmon|bass|hake|cod|mackerel|tuna/i,pesto:/$^/,seasoning:/paprika|cumin|oregano/i,oil:/olive oil/i,wedges:/potato/i,dress:/olive oil|lime/i};
+const STOP=new Set(['frozen','tin','jar','drained','dry','fillets','the','olive','red','green','black','white','brown','sweet','mixed','whole','rolled','cherry','wholemeal','wholewheat','chopped']);
+function uses(step,name){
+  const t=step.toLowerCase(),n=name.toLowerCase().replace(/\(.*?\)/g,'');
+  if(/sweet potato/.test(n))return /potato|wedges/.test(t);
+  if(/green beans/.test(n))return /green beans|greens/.test(t);
+  if(/red onion/.test(n))return /onion/.test(t);
+  if(n.trim()==='peppers')return /pepper|\bveg/.test(t);
+  if(/stock/.test(n))return /stock/.test(t);
+  if(n.split(/\s+/).some(w=>w.length>2&&!STOP.has(w)&&new RegExp('\\b'+w.replace(/(es|s)$/,'')+'(e?s)?\\b').test(t)))return true;
+  return Object.entries(ALIAS).some(([k,re])=>re.test(n)&&new RegExp('\\b'+k+'\\b').test(t));
+}
+const chips=(step,a,n)=>a.ing.filter(i=>uses(step,i[3])||uses(step,i[0])).map(([nm,g])=>`<span class="chip"><b>${amount(nm,g*n/3)}</b> ${esc(clean(nm).replace(/\s*\(.*?\)/,'').toLowerCase())}</span>`).join('');
+
+/* ---- screens ---- */
+function weekHead(){const d=monday(off),e=new Date(d);e.setDate(e.getDate()+6);
+  return `<div class="weeknav"><button data-act="off" data-v="-1" aria-label="Previous week">‹</button><b>${off===0?'This week':off===1?'Next week':fmt(d)+' to '+fmt(e)}</b><button data-act="off" data-v="1" aria-label="Next week">›</button></div>`}
+const dietBar=()=>`<div class="pills" role="group" aria-label="Food intolerances">${Object.entries(DIETS).map(([k,l])=>`<button data-act="diet" data-v="${k}" aria-pressed="${(prefs.diet||[]).includes(k)}">${l}</button>`).join('')}</div>`;
+function viewTonight(){
+  if(!Object.keys(week(0).m).length){const o=off;off=0;generate();off=o}
+  const w=week(0),d=nowDay(),s=nowSlot();const k=w.m[d+s]?d+s:d+(s==='l'?'d':'l');const v=w.m[k],r=v&&byId[v.id];
+  const next=[];for(let i=d*2+(k[1]==='l'?1:2);i<14&&next.length<4;i++){const key_=Math.floor(i/2)+(i%2?'d':'l');if(w.m[key_])next.push(key_)}
+  return `<header><h1>${esc(prefs.title||'Olla')}</h1></header>`+(r?`<article class="hero">${img(r)}<div class="heroText"><span>${DAYS[d]} ${k[1]==='l'?'lunch':'dinner'}</span><h2>${esc(r.n)}</h2><span>${v.left?'Leftovers: reheat until steaming':r.t+' min · '+r.p+' g protein'}</span></div></article>
+  <div class="actions"><button class="big primary" data-act="${v.left?'open':'go'}" data-id="${r.id}">${v.left?'See recipe':'Cook this'}</button><button class="big" data-act="swap0" data-k="${k}">Something else</button></div>`:'<p>Nothing planned.</p>')
+  +fuelCard()+useUpCard()+fridgeCard()+(next.length?`<h3 class="sec">Coming up</h3><div class="rail">${next.map(k=>{const r=byId[w.m[k].id];return `<button class="mini" data-act="open" data-id="${r.id}">${img(r)}<small>${DAYS[+k[0]].slice(0,3)} ${k[1]==='l'?'lunch':'dinner'}</small><b>${esc(r.n)}</b></button>`}).join('')}</div>`:'');
+}
+function viewWeek(){
+  const w=week(),s=stats(w.m);
+  return `<header><h1>The week</h1></header>${weekHead()}<button class="big primary wide" data-act="gen">${s.filled?'Shuffle the week':'Plan this week'}</button>${s.filled?'<p class="mute center">Tap ☆ to keep a meal when you shuffle.</p>':''}
+  ${s.filled?`<p class="mute center">${s.legume} meals with beans or lentils · ${s.fish} fish · ${s.fresh} new to try</p>`:''}
+  <details class="opts"><summary>Planning options</summary><label><input type="checkbox" data-pref="boost" ${prefs.boost!==false?'checked':''}>Add protein sides to lighter meals</label>
+  ${Object.entries(prefs.fixed).filter(([,id])=>byId[id]).map(([k,id])=>`<label>Every ${DAYS[+k[0]]} ${k[1]==='l'?'lunch':'dinner'}: ${esc(byId[id].n)} <button data-act="y_unfix" data-v="${k}" aria-label="Stop repeating">×</button></label>`).join('')}
+  ${perSel('wk','Weeknight dinners, at most',[[20,'20 min'],[25,'25 min'],[35,'35 min'],[45,'45 min']])}
+  <label>Leftover lunches <select data-pref="lunch">${[['none','none'],['some','two days'],['most','most days']].map(([v,l])=>`<option value="${v}" ${prefs.lunch===v?'selected':''}>${l}</option>`).join('')}</select></label><label>New dishes <select data-pref="fresh">${[[0,'none'],[4,'a few'],[8,'lots']].map(([v,l])=>`<option value="${v}" ${+prefs.fresh===v?'selected':''}>${l}</option>`).join('')}</select></label>${dietBar()}${s.filled?'<button data-act="copyWeek">Copy week as text</button>':''}</details>
+  ${Object.values(w.m).some(v=>!allowed(byId[v.id]))?'<p class="mute">Some meals don\'t fit your choices. Shuffle to replace them.</p>':''}`
+  +DAYS.map((day,i)=>`<h3 class="sec">${day}</h3>${['l','d'].map(sl=>{const k=i+sl,v=w.m[k],r=v&&byId[v.id];
+    return r?`<div class="meal">${img(r)}<button class="name" data-act="open" data-id="${r.id}"><small>${sl==='l'?'Lunch':'Dinner'}${v.left?' · leftovers':''}</small><b>${esc(r.n)}</b><small>${v.left?'':r.t+' min · '}${prefs.boost!==false&&boost(r)?r.p+boost(r).p+' g protein with side':r.p+' g protein'}</small></button><button class="round" data-act="lock" data-k="${k}" aria-pressed="${!!v.lock}" aria-label="Keep this meal">${v.lock?'★':'☆'}</button><button class="round" data-act="swap" data-k="${k}" aria-label="Swap this meal">↻</button></div>`
+    :`<button class="meal empty" data-act="gen">Plan ${sl==='l'?'lunch':'dinner'}</button>`}).join('')}`).join('');
+}
+const FILTERS={All:()=>1,'Favourites':r=>mark(r.id).fav,'My recipes':r=>r.own,'High protein':r=>r.p>=35,'Peruvian':r=>r.c==='Peruvian','Italian':r=>r.c==='Italian','French':r=>r.c==='French','Toasties':r=>/toastie|croque/i.test(r.n),'Pizzas':r=>/pizza/i.test(r.n),'15 min or less':r=>r.t<=15,'Tested':r=>r.src==='tested','To try':r=>r.src==='try','Beans & lentils':r=>r.legume,'Meat-free':r=>r.veg,'20 min or less':r=>r.t<=20,'Chicken & turkey':r=>r.prot==='chicken'||r.prot==='turkey','Fish':r=>r.fish};
+function cards(){
+  const q=query.toLowerCase();
+  const l=RECIPES.filter(FILTERS[filter]).filter(r=>allowed(r)&&!mark(r.id).hide).filter(r=>!q||(r.n+' '+r.ing.map(i=>i[0]).join(' ')).toLowerCase().includes(q)).sort((a,b)=>(b.src==='tested')-(a.src==='tested')||a.n.localeCompare(b.n));
+  return `<div class="grid">${l.map(r=>`<button class="tile" data-act="open" data-id="${r.id}">${img(r)}<b>${mark(r.id).fav?'♥ ':''}${esc(r.n)}</b><small>${r.t} min · ${r.p} g protein${r.src==='try'&&!mark(r.id).made?' · to try':''}${r.veg?' · meat-free':''}${r.tom?' · tomato-heavy':''}</small></button>`).join('')}</div>${l.length?'':`<p class="mute">${filter==='Favourites'?'No favourites yet. Open a dish and tap ♡.':filter==='My recipes'?'You haven’t added a recipe yet.':'Nothing matches.'}</p>`}`;
+}
+const viewBook=()=>`<header class="split"><h1>Recipes</h1><button data-act="y_add">Add yours</button></header><input type="search" id="q" placeholder="Search dish or ingredient" value="${esc(query)}" aria-label="Search recipes"><p class="mute lead">Leave out</p>${dietBar()}<div class="pills scroll">${Object.keys(FILTERS).map(f=>`<button data-act="filter" data-v="${f}" aria-pressed="${f===filter}">${f}</button>`).join('')}</div><div id="cards">${cards()}</div>`;
+function viewShop(){
+  const w=week(),items=shopping(w);(w.extra||[]).forEach(n=>items.push({n,s:'Added',g:0,why:new Set()}));
+  const left=items.filter(i=>!w.ticks[i.n]).length;
+  return `<header><h1>Shopping</h1></header>${weekHead()}
+  <div class="actions">${[['portions','Dinner for'],['lunchPortions','Lunch for']].map(([p,l])=>`<label class="sel">${l} <select data-pref="${p}">${[0,1,2,3,4,5,6,8].map(n=>`<option ${n==(prefs[p]??3)?'selected':''}>${n}</option>`).join('')}</select></label>`).join('')}</div>
+  ${items.length?`<button class="big wide" data-act="copyList">Copy list (${left} to buy)</button>`:'<p class="mute">Plan the week and the list builds itself.</p>'}
+  ${items.length&&prefs.shops?priceCard():''}
+  <form id="add"><input type="text" id="extra" placeholder="Add an item" aria-label="Add an item"><button class="primary">Add</button></form>`
+  +ORDER.map(s=>{const l=items.filter(i=>i.s===s).sort((a,b)=>a.n.localeCompare(b.n));
+    return l.length?`<h3 class="sec">${s}</h3><div class="list">${l.map(i=>`<label class="item${w.ticks[i.n]?' done':''}"><input type="checkbox" data-tick="${esc(i.n)}" ${w.ticks[i.n]?'checked':''}><span>${esc(clean(i.n))}</span><b>${i.g?amount(i.n,i.g):''}</b></label>`).join('')}</div>`:''}).join('');
+}
+function viewRecipe(){
+  const r=byId[cur],a=adapt(r),n=portions,method=r.steps.map(s=>tidy(s,n)),mk=mark(r.id);
+  const list=`<ul class="ings">${a.ing.map(([nm,g])=>`<li data-act="have"><b>${amount(nm,g*n/3)}</b><span>${esc(clean(nm))}</span></li>`).join('')}</ul>`;
+  const loose=a.ing.filter(i=>!method.some(s=>uses(s,i[3]))&&!CUPBOARD.test(clean(i[0]))),end=method.findIndex(s=>/serve|fill|toss|assemble|top with|build/i.test(s)),lk=end<0?r.steps.length-1:end;
+  const extra=loose.map(([nm,g])=>`<span class="chip"><b>${amount(nm,g*n/3)}</b> ${esc(clean(nm).replace(/\s*\(.*?\)/,'').toLowerCase())}</span>`).join('');
+  const steps=method.map((s,k)=>{const m=mins(s);return `<li class="${cooking?(k===at?'on':k<at?'past':''):''}" data-act="step" data-v="${k}"><span class="num">${k+1}</span><div><p>${esc(s)}</p><div class="chiprow">${chips(s,a,n)}${k===lk?extra:''}</div>${m?`<button class="timer" data-act="timer" data-v="${m}" data-k="${k}">⏱ Start ${m} min</button>`:''}</div></li>`}).join('');
+  return `<article class="recipe${cooking?' cooking':''}">
+  <div class="top">${img(r,'banner')}<button class="round back" data-act="back" aria-label="Back">‹</button><button class="round favb" data-act="y_fav" aria-pressed="${!!mk.fav}" aria-label="Favourite">${mk.fav?'♥':'♡'}</button></div>
+  <h2>${esc(r.n)}</h2><p class="mute">${r.own?'Your recipe':mk.made?'Made '+mk.made+(mk.made>1?' times':' time'):r.src==='tested'?'Tested':'To try'}${r.c?' · '+r.c:''}</p>
+  <div class="facts"><div><b>${r.t}</b><small>minutes</small></div><div><b>${r.p} g</b><small>protein</small></div><div><b>${r.k}</b><small>kcal</small></div></div>${r.rough?'<p class="mute">Some ingredients aren’t in the nutrition table, so these figures are low.</p>':''}
+  ${mk.note?`<p class="swaps"><b>Your note:</b> ${esc(mk.note)}</p>`:''}
+  <div class="stepper"><button data-act="por" data-v="-1" aria-label="Fewer portions">−</button><span>${n} portion${n>1?'s':''}</span><button data-act="por" data-v="1" aria-label="More portions">+</button></div>
+  <p class="mute">${r.tom?'Tomato-heavy, so plans leave it out unless you add it.':''}</p>
+  ${!a.ok?'<p><b>This dish can\'t be adapted to your choices.</b></p>':a.swaps.length?`<p class="swaps"><b>Your swaps:</b> ${esc(a.swaps.join('; '))}. Check labels if it is an allergy.</p>`:''}
+  <details class="get" ${!cooking||showIng?'open':''}><summary>Get these out (${a.ing.length}) · tap to cross off</summary>${list}</details>
+  <h3 class="sec">Method</h3><ol class="method">${steps}</ol>${r.note?`<p class="mute">${esc(tidy(r.note,n))}</p>`:''}
+  ${boost(r)?`<p class="boost">For more protein, add per portion: ${esc(boostText(boost(r)))}.</p>`:''}
+  <div class="addto"><select id="day" aria-label="Day">${DAYS.map((d,i)=>`<option value="${i}" ${i===nowDay()?'selected':''}>${d}</option>`).join('')}</select><select id="sl" aria-label="Meal"><option value="l">Lunch</option><option value="d" selected>Dinner</option></select><button data-act="place">Add to week</button><button data-act="y_every">Every week</button></div>
+  <label class="field addto">Your note<textarea id="mynote" rows="2" placeholder="What you’d change next time">${esc(mk.note||'')}</textarea></label>
+  <div class="addto">${family.length?`<button data-act="f_ate">I ate a portion${family.length>1?' ('+esc(family[who()].name||'Person '+(who()+1))+')':''}</button>`:''}${r.own?'<button data-act="y_edit">Edit recipe</button>':''}<button data-act="y_hide">${mk.hide?'Show this dish again':'Hide this dish'}</button></div>
+  </article>`;
+}
+function dock(){
+  const el=$('#dock');el.hidden=tab==='welcome'||tab==='edit';
+  if(tab!=='recipe'){el.className='dock nav';el.innerHTML=[['tonight','Today'],['week','Week'],['book','Recipes'],['shop','Shop'],['you','You']].map(([t,l])=>`<button data-tab="${t}" aria-selected="${t===tab}">${l}</button>`).join('');return}
+  el.className='dock';const last=at>=byId[cur].steps.length-1;
+  el.innerHTML=cooking?`<button class="big" data-act="prev" ${at?'':'disabled'}>Back</button><button class="big primary grow" data-act="${last?'finish':'next'}">${last?'Finished':'Next step'}</button>`:`<button class="big primary grow" data-act="start">Start cooking</button>`;
+}
+function clock(){
+  const el=$('#timers');
+  el.innerHTML=timers.map((t,i)=>{const s=Math.max(0,Math.round((t.end-Date.now())/1000));return `<button class="${s?'':'due'}" data-act="untimer" data-v="${i}">${s?Math.floor(s/60)+':'+String(s%60).padStart(2,'0'):'Time is up'} <small>${esc(t.label)} ×</small></button>`}).join('');
+}
+setInterval(()=>{if(!timers.length)return;for(const t of timers)if(!t.rang&&Date.now()>=t.end){t.rang=true;beep()}clock()},500);
+let audio=null;
+function beep(){navigator.vibrate?.([300,150,300]);if(!audio)return;for(let i=0;i<4;i++){const o=audio.createOscillator(),g=audio.createGain();o.frequency.value=880;g.gain.value=.25;o.connect(g).connect(audio.destination);o.start(audio.currentTime+i*.4);o.stop(audio.currentTime+i*.4+.22)}}
+const awake=()=>navigator.wakeLock?.request('screen').then(w=>wake=w).catch(()=>{});
+document.addEventListener('visibilitychange',()=>{if(cooking&&!document.hidden)awake()});
+function render(){
+  if(!prefs.setup&&tab==='tonight')tab='welcome';
+  refreshMacros();
+  $('#view').innerHTML=({tonight:viewTonight,week:viewWeek,book:viewBook,shop:viewShop,you:viewYou,edit:viewEdit,welcome:viewWelcome,recipe:viewRecipe})[tab]();
+  document.body.classList.toggle('cook',cooking);document.body.dataset.screen=tab;document.title=(prefs.title||'Olla')+' · recipes and the week';dock();
+}
+function open_(id,cook){if(tab!=='recipe')back=tab;cur=id;tab='recipe';portions=prefs.portions||3;cooking=false;at=0;showIng=false;render();scrollTo(0,0);if(cook)start()}
+function focusStep(){render();const li=document.querySelector('.method li.on');li&&li.scrollIntoView({block:'center',behavior:'smooth'})}
+function start(){cooking=true;at=0;awake();focusStep()}
+function stop(){cooking=false;wake?.release().catch(()=>{});wake=null;render();scrollTo(0,0)}
+function place(k,id){const w=week();w.m[k]={id,lock:true};dropStale(w,k);save(w);tab='week';cooking=false;render()}
+
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-tab],[data-act]');if(!t)return;
+  if(t.dataset.tab){tab=t.dataset.tab;if(tab==='tonight')off=0;render();scrollTo(0,0);return}
+  const {act,id,k,v}=t.dataset;
+  if(act==='open')open_(id);
+  else if(act==='go')open_(id,true);
+  else if(act==='back'){stop();tab=back;render()}
+  else if(act==='start')start();
+  else if(act==='finish'){setMark(cur,{made:(+mark(cur).made||0)+1});stop()}
+  else if(act==='next'){at++;focusStep()}
+  else if(act==='prev'){at--;focusStep()}
+  else if(act==='step'&&cooking){const s=+v;at=s===at?Math.min(at+1,byId[cur].steps.length-1):s;focusStep()}
+  else if(act==='have')t.classList.toggle('done');
+  else if(act==='por'){portions=Math.min(12,Math.max(1,portions+ +v));render()}
+  else if(act==='timer'){try{audio??=new AudioContext();audio.resume()}catch(e){}timers.push({end:Date.now()+v*60000,label:'step '+(+k+1)});t.textContent='Timer running';t.disabled=true;clock()}
+  else if(act==='untimer'){timers.splice(+v,1);clock()}
+  else if(act==='gen'){generate()}
+  else if(act==='off'){off+=+v;render()}
+  else if(act==='swap'){swap(k)}
+  else if(act==='swap0'){const o=off;off=0;swap(k);off=o;render()}
+  else if(act==='lock'){const w=week();w.m[k].lock=!w.m[k].lock;save(w);render()}
+  else if(act==='place')place($('#day').value+$('#sl').value,cur);
+  else if(act==='filter'){filter=v;render()}
+  else if(act==='diet'){const d=new Set(prefs.diet||[]);d.has(v)?d.delete(v):d.add(v);prefs.diet=[...d];store.set('prefs',prefs);const w=week();w.ticks={};save(w);render();}
+  else if(act==='copyList')copy(listText(week()),t);
+  else if(act==='copyWeek')copy(weekText(week()),t);
+});
+let touch=null;
+document.addEventListener('touchstart',e=>{touch=e.touches.length===1?[e.touches[0].clientX,e.touches[0].clientY]:null},{passive:true});
+document.addEventListener('touchend',e=>{if(!cooking||!touch)return;const dx=e.changedTouches[0].clientX-touch[0],dy=e.changedTouches[0].clientY-touch[1];touch=null;
+  if(Math.abs(dx)<70||Math.abs(dx)<2*Math.abs(dy))return;const n=Math.min(byId[cur].steps.length-1,Math.max(0,at+(dx<0?1:-1)));if(n!==at){at=n;focusStep()}},{passive:true});
+function copy(text,btn){
+  const fail=()=>{const a=document.createElement('textarea');a.value=text;a.rows=14;btn.after(a);a.select()};
+  navigator.clipboard?navigator.clipboard.writeText(text).then(()=>btn.textContent='Copied',fail):fail();
+}
+document.addEventListener('toggle',e=>{if(e.target.classList?.contains('get')&&cooking)showIng=e.target.open},true);
+document.addEventListener('change',e=>{
+  const t=e.target;
+  if(t.dataset.pref){prefs[t.dataset.pref]=t.type==='checkbox'?t.checked:/portions|fresh|wk/i.test(t.dataset.pref)?+t.value:t.value;store.set('prefs',prefs);applyTheme();const open=t.closest('.opts')?.open,y=scrollY;render();scrollTo(0,y);if(open)document.querySelector('.opts').open=true}
+  if(t.dataset.tick){const w=week();w.ticks[t.dataset.tick]=t.checked;save(w);t.parentElement.classList.toggle('done',t.checked);const y=scrollY,o=document.querySelector('.opts')?.open;render();if(o)document.querySelector('.opts').open=true;scrollTo(0,y)}
+});
+document.addEventListener('input',e=>{if(e.target.id==='q'){query=e.target.value;$('#cards').innerHTML=cards()}});
+document.addEventListener('submit',e=>{e.preventDefault();const v=$('#extra').value.trim();if(!v)return;const w=week();w.extra??=[];if(!w.extra.includes(v))w.extra.push(v);save(w);render()});
+/* ---- your own settings, recipes and backup: everything stays in this browser's storage ---- */
+const SECTION=[[/chicken|turkey|beef|pork|lamb|bacon|ham\b|sausage|steak|mince/i,'Meat & poultry'],[/salmon|cod|hake|bass|prawn|clam|mussel|mackerel|trout/i,'Fish counter'],[/egg|cheese|milk|yogurt|butter(?! bean)|cream|cheddar/i,'Dairy & eggs'],[/bread|wrap|roll|bun|ciabatta|piadina/i,'Bakery'],[/frozen/i,'Frozen'],[/bean|lentil|chickpea|rice|pasta|spaghetti|flour|quinoa|noodle|tin|jar|stock|oats|nut/i,'Cupboard'],[/salt|pepper$|oil|vinegar|cumin|paprika|oregano|cinnamon|turmeric/i,'Check the cupboard']];
+const EACH={egg:55,onion:150,'red onion':120,pepper:150,carrot:80,lime:70,lemon:100,avocado:150,courgette:200,cucumber:300,potato:170,'sweet potato':250,'garlic clove':3,'clove garlic':3,garlic:3,tomato:80,'chicken breast':170,'chicken thigh':110,wrap:60,piadina:100,banana:120,apple:150,leek:150,aubergine:300,'salmon fillet':130};
+const UNIT={g:1,kg:1000,ml:1,l:1000,tbsp:15,tsp:5,tin:240,tins:240,jar:240,cup:200,cups:200,handful:30};
+const FRAC={'½':.5,'¼':.25,'¾':.75};
+function parseLine(line,serves){
+  const m=line.trim().match(/^([\d.,]+|[½¼¾]|\d+\/\d+)?\s*(kg|g|ml|l|tbsp|tsp|tins?|jar|cups?|handful)?\b\s*(?:of\s+)?(.+)$/i);if(!m||!m[3])return null;
+  const q=m[1]?(FRAC[m[1]]||(m[1].includes('/')?m[1].split('/').reduce((a,b)=>a/b):parseFloat(m[1].replace(',','.')))):null,u=(m[2]||'').toLowerCase();
+  let name=m[3].replace(/,.*$/,'').trim().slice(0,60);const s=singular(name);
+  const known=RECIPES.flatMap(r=>r.id.startsWith('own_')?[]:r.ing).find(i=>singular(i[0])===s||singular(clean(i[0]))===s);
+  const g=q==null?0:u?q*UNIT[u]:q*(EACH[s]??100);
+  if(known)name=known[0];else name=name[0].toUpperCase()+name.slice(1);
+  return [name,Math.max(1,Math.round(g*3/serves*10)/10),known?known[2]:(SECTION.find(([re])=>re.test(name))||[0,'Added'])[1]];
+}
+function loadOwn(){
+  for(const id in byId)if(id.startsWith('own_'))delete byId[id];
+  for(let i=RECIPES.length-1;i>=0;i--)if(RECIPES[i].id.startsWith('own_'))RECIPES.splice(i,1);
+  if(!Array.isArray(own))own=[];
+  for(const o of own){
+    const lines=String(o.ing||'').split('\n').filter(l=>l.trim()),steps=String(o.steps||'').split('\n').map(s=>s.trim().replace(/^\d+[.)]\s*/,'').replace(/[{}]/g,'')).filter(Boolean);
+    const ing=lines.map(l=>parseLine(l,+o.serves||3)).filter(Boolean);if(!/^own_\w+$/.test(o.id)||!o.n||!ing.length||!steps.length)continue;
+    const r=classify({id:o.id,n:String(o.n),t:+o.t||30,k:0,p:0,f:0,ing,steps,note:String(o.note||''),src:'tested',c:['Peruvian','Italian','French'].includes(o.c)?o.c:'',own:true,rough:ing.some(i=>!KEYS.some(k=>i[0].toLowerCase().includes(k)))});
+    RECIPES.push(r);byId[r.id]=r;
+  }
+}
+let draft=null;
+function editOwn(id){const o=own.find(x=>x.id===id);draft=o?{...o}:{id:'own_'+Date.now().toString(36),n:'',t:20,serves:prefs.portions||3,ing:'',steps:'',note:'',c:'',isNew:true};back=tab==='recipe'?back:tab;tab='edit';render();scrollTo(0,0)}
+function viewEdit(){const d=draft;return `<header><h1>${d.isNew?'Add a recipe':'Edit recipe'}</h1></header><form id="ownr" class="form">
+  <label>Name<input type="text" name="n" value="${esc(d.n)}" required maxlength="80"></label>
+  <div class="two"><label>Minutes<input type="number" name="t" value="${+d.t||20}" min="1" max="600"></label><label>Serves<input type="number" name="serves" value="${+d.serves||3}" min="1" max="20"></label></div>
+  <label>Style<select name="c">${['','Peruvian','Italian','French'].map(c=>`<option value="${c}" ${d.c===c?'selected':''}>${c||'Other'}</option>`).join('')}</select></label>
+  <label>Ingredients, one per line<textarea name="ing" rows="7" required placeholder="250 g spaghetti&#10;2 courgettes&#10;1 tin chickpeas">${esc(d.ing)}</textarea></label>
+  <label>Method, one step per line<textarea name="steps" rows="7" required placeholder="Boil the spaghetti for 10 min.&#10;Fry the courgettes.">${esc(d.steps)}</textarea></label>
+  <label>Note<input type="text" name="note" value="${esc(d.note)}" maxlength="200"></label>
+  <p id="ownmsg" role="status"></p><button class="big primary wide">Save recipe</button><button type="button" class="big wide" data-act="y_cancel">Cancel</button>
+  ${d.isNew?'':'<button type="button" class="wide" data-act="y_delown">Delete this recipe</button>'}</form>`}
+
+const pre=(l,h,body)=>`<section class="block"><h3 class="sec">${l}</h3>${h?`<p class="mute">${h}</p>`:''}${body}</section>`;
+const cuisBar=()=>`<div class="pills">${['Peruvian','Italian','French'].map(c=>`<button data-act="y_cuis" data-v="${c}" aria-pressed="${prefs.cuis.includes(c)}">${c}</button>`).join('')}</div>`;
+const avoidBox=()=>`<label class="field">Anything else to avoid<input type="text" data-pref="avoid" value="${esc(prefs.avoid||'')}" placeholder="e.g. coriander, mushrooms"></label>`;
+const perSel=(p,l,o)=>`<label class="line">${l}<select data-pref="${p}">${o.map(([v,t])=>`<option value="${v}" ${String(prefs[p])===String(v)?'selected':''}>${t}</option>`).join('')}</select></label>`;
+const nums=[1,2,3,4,5,6,8].map(n=>[n,n]);
+function viewWelcome(){return `<header><h1>Olla</h1></header><p class="intro">Quick, nutritious meals, a plan for the week and the shopping list to go with it. Four choices make it yours. You can change them later.</p>
+  ${pre('Who are you cooking for?','',`<div class="card">${perSel('portions','Portions at dinner',nums)}${perSel('lunchPortions','Portions at lunch',[[0,0],...nums])}</div>`)}
+  ${pre('Leave out','Dishes swap these for something else, or disappear if they can’t.',dietBar()+avoidBox())}
+  ${pre('Cook more of','',cuisBar())}
+  ${pre('Weeknight dinners','',`<div class="card">${perSel('wk','No longer than',[[20,'20 min'],[25,'25 min'],[35,'35 min'],[45,'45 min']])}</div>`)}
+  <button class="big primary wide" data-act="y_done">Plan my week</button>
+  <p class="mute center">Your choices stay in this browser. There’s no account and nothing is sent anywhere.</p>
+  <details class="opts"><summary>I have a backup</summary>${restoreBox()}</details>`}
+const restoreBox=()=>`<textarea id="restore" rows="4" placeholder="Paste a backup here" aria-label="Backup text"></textarea><label class="filebtn">Or choose a backup file<input type="file" id="restoref" accept=".json,application/json,text/plain"></label><button class="wide" data-act="y_restore">Restore</button><p id="rmsg" role="status"></p>`;
+function viewYou(){
+  const hidden=RECIPES.filter(r=>mark(r.id).hide);
+  return `<header><h1>You</h1></header><p class="mute">Everything here is saved in this browser only${HOME?'. Fridge photos and “Ask Claude” do go to Claude when you use them':'. There’s no account and nothing is sent anywhere'}.</p>
+  ${pre('Your book','',`<div class="card"><label class="line">Name<input type="text" data-pref="title" value="${esc(prefs.title||'')}" placeholder="Olla" maxlength="24"></label>${perSel('theme','Look',[['auto','Match my phone'],['light','Light'],['dark','Dark']])}${perSel('portions','Portions at dinner',nums)}${perSel('lunchPortions','Portions at lunch',[[0,0],...nums])}<label class="line">Compare Irish supermarket prices<input type="checkbox" data-pref="shops" ${prefs.shops?'checked':''}></label></div>`)}
+  ${pre('Leave out','Dishes swap these for something else, or disappear if they can’t. If it’s an allergy, always check the label.',dietBar()+avoidBox())}
+  ${pre('Cook more of','',cuisBar())}
+  ${pre('Protein and calories','',viewFamily())}
+  ${pre('Your recipes','',own.map(o=>`<button class="ownrow" data-act="open" data-id="${esc(o.id)}">${esc(o.n)}</button>`).join('')+`<button class="big wide" data-act="y_add">Add a recipe</button>`)}
+  ${hidden.length?pre('Hidden dishes','',hidden.map(r=>`<button class="ownrow" data-act="y_unhide" data-id="${r.id}">${esc(r.n)} <small>show again</small></button>`).join('')):''}
+  ${pre('Backup','Clearing your browser data erases all of this. A backup also moves it to another phone. It includes weights and anything you’ve logged, so keep it private.',`<div class="actions"><button class="big" data-act="y_copy">Copy backup</button>${HOME?'':'<button class="big" data-act="y_file">Save file</button>'}</div><details class="opts"><summary>Restore a backup</summary>${restoreBox()}</details><button class="wide" data-act="y_wipe">Erase everything on this device</button>`)}
+  ${pre('About','','<p class="mute">Protein and calorie figures are estimates from typical ingredient values. Not every dish has been cooked and checked: those marked “to try” haven’t.</p>')}`;
+}
+function backup(){const d={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith('olla:'))d[k.slice(5)]=JSON.parse(localStorage.getItem(k))}return JSON.stringify({app:'olla',v:1,saved:new Date().toISOString().slice(0,10),data:d})}
+function restore(text){
+  let b;try{b=JSON.parse(text)}catch(e){return 'That isn’t a complete Olla backup. Copy it again, including the first and last brackets.'}
+  const isObj=x=>x&&typeof x==='object'&&!Array.isArray(x);
+  if(b?.app!=='olla'||!isObj(b.data))return 'That isn’t an Olla backup.';
+  const ok={prefs:isObj,marks:isObj,own:Array.isArray,family:Array.isArray},good=Object.entries(b.data).filter(([k,v])=>ok[k]?.(v)||(/^w:\d{4}-\d{1,2}-\d{1,2}$/.test(k)&&isObj(v)&&isObj(v.m))||(/^log:[\d-]+$/.test(k)&&isObj(v)));
+  if(!good.length)return 'That backup is empty.';
+  for(const [k,v] of good){if(k==='prefs'){v.setup=1;v.diet=(Array.isArray(v.diet)?v.diet:[]).filter(d=>DIETS[d]);v.cuis=Array.isArray(v.cuis)?v.cuis:[];v.fixed=isObj(v.fixed)?v.fixed:{}}store.set(k,v)}
+  location.reload();return 'Restored.';
+}
+const applyTheme=()=>{const r=document.documentElement;prefs.theme==='auto'||!prefs.theme?delete r.dataset.theme:r.dataset.theme=prefs.theme};
+const sure=t=>{if(t.dataset.sure)return true;t.dataset.sure=1;t.textContent='Tap again to confirm';return false};
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-act^=y_]');if(!t)return;const {act,v,id}=t.dataset;
+  if(act==='y_cuis'){const s=new Set(prefs.cuis);s.has(v)?s.delete(v):s.add(v);prefs.cuis=[...s];savePrefs();render()}
+  else if(act==='y_done'){prefs.setup=1;savePrefs();tab='tonight';off=0;generate();scrollTo(0,0)}
+  else if(act==='y_add')editOwn();
+  else if(act==='y_edit')editOwn(cur);
+  else if(act==='y_cancel'){tab=back==='edit'?'you':back;draft=null;render()}
+  else if(act==='y_delown'){if(!sure(t))return;own=own.filter(o=>o.id!==draft.id);store.set('own',own);loadOwn();draft=null;tab='you';render()}
+  else if(act==='y_fav'){setMark(cur,{fav:!mark(cur).fav});render()}
+  else if(act==='y_hide'){setMark(cur,{hide:!mark(cur).hide});render()}
+  else if(act==='y_unhide'){setMark(id,{hide:false});render()}
+  else if(act==='y_every'){prefs.fixed[$('#day').value+$('#sl').value]=cur;savePrefs();place($('#day').value+$('#sl').value,cur)}
+  else if(act==='y_unfix'){delete prefs.fixed[v];savePrefs();render();const o=$('.opts');if(o)o.open=true}
+  else if(act==='y_copy')copy(backup(),t);
+  else if(act==='y_file'){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([backup()],{type:'application/json'}));a.download='olla-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
+  else if(act==='y_restore')$('#rmsg').textContent=restore($('#restore').value);
+  else if(act==='y_wipe'){if(!sure(t))return;for(const k of Object.keys(localStorage))if(k.startsWith('olla:'))localStorage.removeItem(k);location.reload()}
+});
+document.addEventListener('change',async e=>{
+  if(e.target.id==='restoref'&&e.target.files[0])$('#rmsg').textContent=restore(await e.target.files[0].text());
+  if(e.target.id==='mynote')setMark(cur,{note:e.target.value.slice(0,1000)});
+});
+document.addEventListener('submit',e=>{if(e.target.id!=='ownr')return;e.preventDefault();e.stopImmediatePropagation();
+  const f=Object.fromEntries(new FormData(e.target)),o={id:draft.id,...f};
+  if(!f.ing.trim()||!f.steps.trim()||!f.n.trim()){$('#ownmsg').textContent='Add a name, at least one ingredient and one step.';return}
+  const i=own.findIndex(x=>x.id===o.id);i<0?own.push(o):own[i]=o;store.set('own',own);for(const k in ART)if(k.startsWith(o.id))delete ART[k];loadOwn();draft=null;tab='you';open_(o.id)},true);
+loadOwn();applyTheme();
+render();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script></body></html>
