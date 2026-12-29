@@ -6,7 +6,7 @@ Site: https://gavintwhyte.github.io/Olla/
 
 ## Your data
 
-Settings, family targets, notes, favourites, photos and recipes you add are saved in your own browser. There is no account, no analytics and no server, and the page's security policy blocks it from contacting other sites. Clearing your browser data erases everything, so use **You → Backup** first if you want to keep it or move it to another phone (photos aren't included). On an iPhone, add the site to your Home Screen before setting it up: Safari can clear saved data for sites you don't open for a while.
+Settings, family targets, notes, favourites, photos and recipes you add are saved in your own browser. There is no account, no analytics and no server, and the page's security policy blocks it from contacting other sites. The one exception is yours to trigger: **Adapt with Claude** opens a Claude chat containing that recipe, your request and, unless you untick it, what you leave out. Clearing your browser data erases everything, so use **You → Backup** first if you want to keep it or move it to another phone (photos aren't included). On an iPhone, add the site to your Home Screen before setting it up: Safari can clear saved data for sites you don't open for a while.
 
 ## Good to know
 
