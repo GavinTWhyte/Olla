@@ -2,7 +2,7 @@
 
 Quick, nutritious recipes with step-by-step cooking, a weekly lunch and dinner plan, and the shopping list to go with it. Mostly Peruvian, Italian and French, with plenty of beans and lentils.
 
-Site: https://gavintwhyte.github.io/olla/
+Site: https://gavintwhyte.github.io/Olla/
 
 ## Your data
 
