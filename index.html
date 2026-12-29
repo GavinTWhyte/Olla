@@ -84,6 +84,15 @@ textarea,.form input[type=number],#restore{background:var(--card);border:1px sol
 .pills button{min-height:38px}.pills.scroll{scrollbar-width:none}
 .opts label.line{min-height:44px}
 @media(min-width:900px){body[data-screen=book] #view{max-width:1040px}body[data-screen=book] .grid{grid-template-columns:repeat(5,minmax(0,1fr))}}
+.home p{display:flex;justify-content:space-between;margin:2px 0 6px;font:600 14px system-ui;color:var(--acc)}.home p span{color:var(--mute);font-weight:400}.home h1{font-size:38px;line-height:1.05;padding:0 0 16px;letter-spacing:-.01em}
+.hero{cursor:pointer}.hero img{aspect-ratio:1/1.02;object-fit:cover}
+.nudge{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--acc);border-radius:16px;padding:14px 16px;margin:14px 0}.nudge b{font:500 20px var(--serif)}.nudge p{margin:4px 0 10px;color:var(--mute);font-size:15px}.nudge .actions{margin:0}.nudge .actions button{min-height:46px}
+.alert,.tip{background:var(--soft);border-radius:14px;padding:12px 14px;font-size:14px}
+.wiz{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px}.dots{display:flex;gap:8px}.dots i{width:28px;height:5px;border-radius:9px;background:var(--line)}.dots i.on{background:var(--acc)}.skip{border:0;background:none;color:var(--mute)}
+.wbody{min-height:52vh}.wbody h1{font-size:36px;line-height:1.1}.nums{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:18px}.nums button{font:500 34px var(--serif);min-height:92px;border-radius:22px}
+.pics{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0 18px}.pics button{padding:6px 6px 10px;border-radius:20px}.pics img{width:100%;border-radius:15px;margin-bottom:8px}
+.sr{position:absolute;opacity:0;width:1px;height:1px}.filelabel{position:relative;display:inline-block;border:1px solid var(--line);background:var(--card);border-radius:14px;padding:9px 14px;cursor:pointer}.filelabel.primary{background:var(--acc);border-color:var(--acc);color:var(--acc-ink);font-weight:600;text-align:center;display:block}.filelabel:focus-within{outline:3px solid var(--acc);outline-offset:2px}
+@media(min-width:900px){body[data-screen=tonight] .hero img{aspect-ratio:16/11}}
 </style></head><body>
 <main id="view"></main>
 <div id="timers" aria-live="polite"></div>
@@ -110,9 +119,11 @@ function art(r){
   const cloth=['#2f4a6d','#7d3f2c','#3f5a48','#8a6a3f','#4d4560','#2f5d61'][Math.floor(R()*6)];
   x.fillStyle=cloth;x.fillRect(0,0,S,S);
   for(let i=0;i<S;i+=4){x.fillStyle=`rgba(255,255,255,${R()*.05})`;x.fillRect(0,i,S,1);x.fillRect(i,0,1,S)}
-  shadow(40,.5);disc(S/2,S/2,318,'#efe8da');flat();
-  let g=x.createRadialGradient(S/2-90,S/2-110,60,S/2,S/2,320);g.addColorStop(0,'#fffdf7');g.addColorStop(1,'#ddd3c0');disc(S/2,S/2,314,g);
-  x.lineWidth=5;x.strokeStyle='#2f4a6d55';x.beginPath();x.arc(S/2,S/2,298,0,TAU);x.stroke();
+  const Q=rng(r.id+'plate'),pl=[['#efe8da','#fffdf7','#ddd3c0','#2f4a6d55'],['#3c5f7d','#5b83a3','#2f4e69','#d9e6ee88'],['#c07a55','#d99570','#a8623f','#fff3e277'],['#8fa58a','#b3c5ac','#7d9478','#fffbea88'],['#d8c9ae','#f0e4cb','#c2b08f','#8a5a2499']][Math.floor(Q()*5)];
+  shadow(40,.5);disc(S/2,S/2,318,pl[0]);flat();
+  let g=x.createRadialGradient(S/2-90,S/2-110,60,S/2,S/2,320);g.addColorStop(0,pl[1]);g.addColorStop(1,pl[2]);disc(S/2,S/2,314,g);
+  for(let i=0;i<90;i++){const a=Q()*TAU,d=268+Q()*42;disc(S/2+Math.cos(a)*d,S/2+Math.sin(a)*d,Q()*2.2,'#2a1c1033')}
+  x.lineWidth=5;x.strokeStyle=pl[3];x.beginPath();x.arc(S/2,S/2,298,0,TAU);x.stroke();
   g=x.createRadialGradient(S/2,S/2,160,S/2,S/2,264);g.addColorStop(0,'#f7f1e4');g.addColorStop(1,'#d3c7b0');disc(S/2,S/2,262,g);
   x.save();x.beginPath();x.arc(S/2,S/2,260,0,TAU);x.clip();
   /* base */
@@ -234,7 +245,8 @@ const mark=id=>marks[id]||{};
 const setMark=(id,o)=>{marks[id]={...mark(id),...o};store.set('marks',marks)};
 const plannable=r=>allowed(r)&&!r.tom&&!mark(r.id).hide;
 
-const store={get(k,d){try{return JSON.parse(localStorage.getItem('olla:'+k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem('olla:'+k,JSON.stringify(v))}catch(e){}}};
+let sync=null;
+const store={get(k,d){try{return JSON.parse(localStorage.getItem('olla:'+k))??d}catch(e){return d}},raw(k,v){try{localStorage.setItem('olla:'+k,JSON.stringify(v))}catch(e){}},drop(k){try{localStorage.removeItem('olla:'+k)}catch(e){}},set(k,v){store.raw(k,v);sync?.push(k,v)}};
 function monday(off){const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()-(d.getDay()+6)%7+off*7);return d}
 const key=d=>d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
 const fmt=d=>d.toLocaleDateString('en-IE',{day:'numeric',month:'short'});
@@ -433,7 +445,7 @@ function fridgeCard(){
   }
   return out;
 }
-const shrink=async file=>{const b=await createImageBitmap(file),k=Math.min(1,1280/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=b.width*k;c.height=b.height*k;c.getContext('2d').drawImage(b,0,0,c.width,c.height);return new Promise(ok=>c.toBlob(ok,'image/jpeg',.85))};
+const shrink=async (file,max=1280)=>{const b=await createImageBitmap(file),k=Math.min(1,max/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=b.width*k;c.height=b.height*k;c.getContext('2d').drawImage(b,0,0,c.width,c.height);return new Promise(ok=>c.toBlob(ok,'image/jpeg',.85))};
 function banned(){const d=prefs.diet||[];return ['chilli','chili',...avoided(),...(d.includes('tomato')?['tomato','passata']:[]),...(d.includes('garlic')?['garlic','hummus']:[])]}
 async function readFridge(file){
   fridge={state:'busy'};render();
@@ -453,6 +465,28 @@ ${list}`;
   render();
 }
 document.addEventListener('change',e=>{if(e.target.id==='photo'&&e.target.files[0])readFridge(e.target.files[0])});
+/* ---- your own photo of a dish replaces the drawing ---- */
+let assets=null;const PHOTOS={};
+const idb=(mode,fn)=>new Promise((ok,no)=>{const q=indexedDB.open('olla',1);q.onupgradeneeded=()=>q.result.createObjectStore('photos');q.onerror=()=>no(q.error);q.onsuccess=()=>{const t=q.result.transaction('photos',mode),r=fn(t.objectStore('photos'));t.oncomplete=()=>{ok(r.result);q.result.close()};t.onerror=()=>no(t.error)}});
+const photoOf=r=>{const p=mark(r.id).photo;return p==='local'?PHOTOS[r.id]:typeof p==='string'&&/^[\w-]{8,64}$/.test(p)?'/_blob/'+p:null};
+const pic=r=>photoOf(r)||art(r);
+const canPhoto=()=>HOME?!!assets:'indexedDB' in window;
+let photoMsg='';
+async function loadPhotos(){if(HOME)return;for(const id of Object.keys(marks).filter(i=>marks[i].photo==='local'))try{const b=await idb('readonly',s=>s.get(id));if(b)PHOTOS[id]=URL.createObjectURL(b)}catch(e){}if(Object.keys(PHOTOS).length)render()}
+async function addPhoto(id,file){
+  photoMsg='Saving your photo…';render();
+  try{
+    const b=await shrink(file,1000);
+    if(HOME){const old=mark(id).photo,a=await assets.upload(b);setMark(id,{photo:a.id});if(old)assets.delete(old).catch(()=>{})}
+    else{await idb('readwrite',s=>s.put(b,id));if(PHOTOS[id])URL.revokeObjectURL(PHOTOS[id]);PHOTOS[id]=URL.createObjectURL(b);setMark(id,{photo:'local'})}
+    photoMsg='';
+  }catch(e){photoMsg=e?.code==='quota_or_state'?'The shared book is out of space for photos.':'That photo couldn’t be saved. Try another.'}
+  render();
+}
+async function dropPhoto(id){const old=mark(id).photo;setMark(id,{photo:null});if(HOME){if(old)assets?.delete(old).catch(()=>{})}else{delete PHOTOS[id];idb('readwrite',s=>s.delete(id)).catch(()=>{})}render()}
+document.addEventListener('change',e=>{if(e.target.dataset?.photo&&e.target.files[0])addPhoto(e.target.dataset.photo,e.target.files[0])});
+document.addEventListener('error',e=>{const t=e.target;if(t.tagName==='IMG'&&t.dataset.dish&&!t.dataset.fell&&byId[t.dataset.dish]){t.dataset.fell=1;t.src=art(byId[t.dataset.dish])}},true);
+const photoBtn=(r,cls='',label)=>canPhoto()?`<label class="filelabel ${cls}">${label||(photoOf(r)?'Change photo':'Add your photo')}<input type="file" accept="image/*" data-photo="${r.id}" class="sr"></label>`:'';
 /* ---- use it up: type what's left over ---- */
 let left={q:'',busy:false,idea:null,msg:''};
 const CHEESE=/cambozola|cambazola|cambazole|brie|camembert|blue cheese|gorgonzola|cheddar|gruy|goat|emmental|cheese|taleggio|fontina/i;
@@ -591,10 +625,10 @@ document.addEventListener('click',e=>{
 /* ---- interface ---- */
 const $=s=>document.querySelector(s);
 const nowDay=()=>(new Date().getDay()+6)%7, nowSlot=()=>new Date().getHours()<14?'l':'d';
-let cur=null,back='tonight',portions=3,cooking=false,at=0,timers=[],wake=null,showIng=false;
+let done=null,cur=null,back='tonight',portions=3,cooking=false,at=0,timers=[],wake=null,showIng=false;
 const mins=s=>{const m=s.match(/(\d+)(?:-(\d+))?\s*min/);return m?+m[1]:0};
 const blurb=r=>{const l=adapt(r).ing.map(i=>clean(i[0]).replace(/\s*\(.*?\)/g,'').toLowerCase()).filter(n=>!CUPBOARD.test(n)&&n!=='garlic').slice(0,4);return l.join(', ').replace(/^./,c=>c.toUpperCase())};
-const img=(r,cls='')=>`<img class="${cls}" src="${art(r)}" alt="">`;
+const img=(r,cls='')=>`<img class="${cls}" src="${pic(r)}" data-dish="${r.id}" alt="">`;
 
 /* which ingredients does a step use? */
 const ALIAS={pasta:/spaghetti|pasta|orzo/i,veg:/carrot|pepper|courgette|onion|celery|broccoli|peas|edamame|leaves|cucumber|leek|mushroom/i,greens:/broccoli|green beans|leaves/i,bread:/sourdough|ciabatta|bun/i,toast:/sourdough|ciabatta/i,fish:/salmon|bass|hake|cod|mackerel|tuna/i,pesto:/$^/,seasoning:/paprika|cumin|oregano/i,oil:/olive oil/i,wedges:/potato/i,dress:/olive oil|lime/i};
@@ -615,13 +649,31 @@ const chips=(step,a,n)=>a.ing.filter(i=>uses(step,i[3])||uses(step,i[0])).map(([
 function weekHead(){const d=monday(off),e=new Date(d);e.setDate(e.getDate()+6);
   return `<div class="weeknav"><button data-act="off" data-v="-1" aria-label="Previous week">‹</button><b>${off===0?'This week':off===1?'Next week':fmt(d)+' to '+fmt(e)}</b><button data-act="off" data-v="1" aria-label="Next week">›</button></div>`}
 const dietBar=()=>`<div class="pills" role="group" aria-label="Food intolerances">${Object.entries(DIETS).map(([k,l])=>`<button data-act="diet" data-v="${k}" aria-pressed="${(prefs.diet||[]).includes(k)}">${l}</button>`).join('')}</div>`;
+/* something good to cook right now, before anything is planned; nothing is saved until they choose */
+let nth=0;
+function ideaNow(slot){
+  const l=RECIPES.filter(r=>plannable(r)&&r.slot.includes(slot)&&r.t<=(slot==='l'?20:+prefs.wk||35));const pool=l.length?l:RECIPES.filter(plannable);if(!pool.length)return null;
+  const R=rng(key(new Date())+slot),sc=r=>(mark(r.id).fav?3:0)+(photoOf(r)?2:0)+(prefs.cuis.includes(r.c)?1:0)+(r.p>=30?1:0);
+  return pool.map(r=>[r,sc(r)+R()*3]).sort((a,b)=>b[1]-a[1]).map(x=>x[0])[nth%pool.length];
+}
+const mini=(r,top)=>`<button class="mini" data-act="open" data-id="${r.id}">${img(r)}<small>${top}</small><b>${esc(r.n)}</b></button>`;
 function viewTonight(){
-  if(!Object.keys(week(0).m).length){const o=off;off=0;generate();off=o}
-  const w=week(0),d=nowDay(),s=nowSlot();const k=w.m[d+s]?d+s:d+(s==='l'?'d':'l');const v=w.m[k],r=v&&byId[v.id];
-  const next=[];for(let i=d*2+(k[1]==='l'?1:2);i<14&&next.length<4;i++){const key_=Math.floor(i/2)+(i%2?'d':'l');if(w.m[key_])next.push(key_)}
-  return `<header><h1>${esc(prefs.title||'Olla')}</h1></header>`+(r?`<article class="hero">${img(r)}<div class="heroText"><span>${DAYS[d]} ${k[1]==='l'?'lunch':'dinner'}</span><h2>${esc(r.n)}</h2><span>${v.left?'Leftovers: reheat until steaming':r.t+' min · '+r.p+' g protein'}</span></div></article>
-  <div class="actions"><button class="big primary" data-act="${v.left?'open':'go'}" data-id="${r.id}">${v.left?'See recipe':'Cook this'}</button><button class="big" data-act="swap0" data-k="${k}">Something else</button></div>`:'<p>Nothing planned.</p>')
-  +fuelCard()+useUpCard()+fridgeCard()+(next.length?`<h3 class="sec">Coming up</h3><div class="rail">${next.map(k=>{const r=byId[w.m[k].id];return `<button class="mini" data-act="open" data-id="${r.id}">${img(r)}<small>${DAYS[+k[0]].slice(0,3)} ${k[1]==='l'?'lunch':'dinner'}</small><b>${esc(r.n)}</b></button>`}).join('')}</div>`:'');
+  const w=week(0),d=nowDay(),s=nowSlot(),has=Object.keys(w.m).length>0,v=w.m[d+s],k=d+s,r=v?byId[v.id]:ideaNow(s);
+  const other=s==='l'?w.m[d+'d']:null,next=[];for(let i=d*2+(s==='l'?2:2);i<14&&next.length<5;i++){const q=Math.floor(i/2)+(i%2?'d':'l');if(q!==k&&q!==d+'d'&&w.m[q])next.push(q)}
+  const quick=RECIPES.filter(x=>plannable(x)&&x.t<=15&&x!==r).sort((a,b)=>(!!mark(b.id).fav)-(!!mark(a.id).fav)||b.p-a.p).slice(0,6);
+  const nextEmpty=d===6&&!Object.keys(week(1).m).length;
+  const nudge=!prefs.setup?`<div class="nudge"><b>Make it yours</b><p>Three quick questions, then a week of meals and the shopping list.</p><div class="actions"><button class="primary" data-act="y_setup">Start</button></div></div>`
+   :!has?`<div class="nudge"><b>Nothing planned this week</b><p>Fill in lunches and dinners, and the shopping list writes itself.</p><div class="actions"><button class="primary" data-act="plan0">Plan the week</button></div></div>`
+   :nextEmpty?`<div class="nudge"><b>Next week is empty</b><p>Plan it now and the list is ready for the shop.</p><div class="actions"><button class="primary" data-act="plan1">Plan next week</button></div></div>`:'';
+  return `<header class="home"><p>${esc(prefs.title||'Olla')}<span>${new Date().toLocaleDateString('en-IE',{weekday:'long',day:'numeric',month:'long'})}</span></p><h1>What’s for ${s==='l'?'lunch':'dinner'}?</h1></header>${syncAlert()}`
+  +(r?`<article class="hero" data-act="open" data-id="${r.id}">${img(r)}<div class="heroText"><span>${v?'On the plan':'How about'}</span><h2>${esc(r.n)}</h2><span>${v?.left?'Leftovers: reheat until steaming':r.t+' min · '+r.p+' g protein'+(r.c?' · '+r.c:'')}</span></div></article>
+  <div class="actions"><button class="big primary" data-act="${v?.left?'open':'go'}" data-id="${r.id}">${v?.left?'See recipe':'Cook this'}</button><button class="big" data-act="${v?'swap0':'another'}" data-k="${k}">Not this one</button></div>`:'<p>Nothing fits everything you leave out. Loosen a choice under You.</p>')
+  +shareCard()+nudge
+  +(other&&byId[other.id]?`<h3 class="sec">Tonight</h3><div class="meal">${img(byId[other.id])}<button class="name" data-act="open" data-id="${other.id}"><b>${esc(byId[other.id].n)}</b><small>${other.left?'Leftovers':byId[other.id].t+' min · '+byId[other.id].p+' g protein'}</small></button></div>`:'')
+  +(family.length?fuelCard():'')+useUpCard()+fridgeCard()
+  +(next.length?`<h3 class="sec">Coming up</h3><div class="rail">${next.map(q=>mini(byId[w.m[q].id],DAYS[+q[0]].slice(0,3)+' '+(q[1]==='l'?'lunch':'dinner'))).join('')}</div>`:'')
+  +(quick.length?`<h3 class="sec">Ready in 15 minutes</h3><div class="rail">${quick.map(x=>mini(x,x.t+' min · '+x.p+' g protein')).join('')}</div>`:'')
+  +(family.length?'':`<p class="center"><button data-tab="you">Track protein and calories</button></p>`);
 }
 function viewWeek(){
   const w=week(),s=stats(w.m);
@@ -662,6 +714,7 @@ function viewRecipe(){
   const steps=method.map((s,k)=>{const m=mins(s);return `<li class="${cooking?(k===at?'on':k<at?'past':''):''}" data-act="step" data-v="${k}"><span class="num">${k+1}</span><div><p>${esc(s)}</p><div class="chiprow">${chips(s,a,n)}${k===lk?extra:''}</div>${m?`<button class="timer" data-act="timer" data-v="${m}" data-k="${k}">⏱ Start ${m} min</button>`:''}</div></li>`}).join('');
   return `<article class="recipe${cooking?' cooking':''}">
   <div class="top">${img(r,'banner')}<button class="round back" data-act="back" aria-label="Back">‹</button><button class="round favb" data-act="y_fav" aria-pressed="${!!mk.fav}" aria-label="Favourite">${mk.fav?'♥':'♡'}</button></div>
+  ${done===r.id&&!cooking?`<div class="nudge"><b>Enjoy it</b><p>${canPhoto()&&!photoOf(r)?'Snap the plate and your photo replaces the drawing.':'Leave yourself a note for next time, further down.'}</p>${photoOf(r)?'':photoBtn(r,'primary big','Take a photo')}</div>`:''}
   <h2>${esc(r.n)}</h2><p class="mute">${r.own?'Your recipe':mk.made?'Made '+mk.made+(mk.made>1?' times':' time'):r.src==='tested'?'Tested':'To try'}${r.c?' · '+r.c:''}</p>
   <div class="facts"><div><b>${r.t}</b><small>minutes</small></div><div><b>${r.p} g</b><small>protein</small></div><div><b>${r.k}</b><small>kcal</small></div></div>${r.rough?'<p class="mute">Some ingredients aren’t in the nutrition table, so these figures are low.</p>':''}
   ${mk.note?`<p class="swaps"><b>Your note:</b> ${esc(mk.note)}</p>`:''}
@@ -671,9 +724,9 @@ function viewRecipe(){
   <details class="get" ${!cooking||showIng?'open':''}><summary>Get these out (${a.ing.length}) · tap to cross off</summary>${list}</details>
   <h3 class="sec">Method</h3><ol class="method">${steps}</ol>${r.note?`<p class="mute">${esc(tidy(r.note,n))}</p>`:''}
   ${boost(r)?`<p class="boost">For more protein, add per portion: ${esc(boostText(boost(r)))}.</p>`:''}
-  <div class="addto"><select id="day" aria-label="Day">${DAYS.map((d,i)=>`<option value="${i}" ${i===nowDay()?'selected':''}>${d}</option>`).join('')}</select><select id="sl" aria-label="Meal"><option value="l">Lunch</option><option value="d" selected>Dinner</option></select><button data-act="place">Add to week</button><button data-act="y_every">Every week</button></div>
+  ${photoMsg?`<p role="status">${esc(photoMsg)}</p>`:''}<div class="addto"><select id="day" aria-label="Day">${DAYS.map((d,i)=>`<option value="${i}" ${i===nowDay()?'selected':''}>${d}</option>`).join('')}</select><select id="sl" aria-label="Meal"><option value="l">Lunch</option><option value="d" selected>Dinner</option></select><button data-act="place">Add to week</button><button data-act="y_every">Every week</button></div>
   <label class="field addto">Your note<textarea id="mynote" rows="2" placeholder="What you’d change next time">${esc(mk.note||'')}</textarea></label>
-  <div class="addto">${family.length?`<button data-act="f_ate">I ate a portion${family.length>1?' ('+esc(family[who()].name||'Person '+(who()+1))+')':''}</button>`:''}${r.own?'<button data-act="y_edit">Edit recipe</button>':''}<button data-act="y_hide">${mk.hide?'Show this dish again':'Hide this dish'}</button></div>
+  <div class="addto">${family.length?`<button data-act="f_ate">I ate a portion${family.length>1?' ('+esc(family[who()].name||'Person '+(who()+1))+')':''}</button>`:''}${r.own?'<button data-act="y_edit">Edit recipe</button>':''}${photoBtn(r)}${photoOf(r)&&canPhoto()?'<button data-act="y_nophoto">Remove photo</button>':''}<button data-act="y_hide">${mk.hide?'Show this dish again':'Hide this dish'}</button></div>
   </article>`;
 }
 function dock(){
@@ -692,12 +745,11 @@ function beep(){navigator.vibrate?.([300,150,300]);if(!audio)return;for(let i=0;
 const awake=()=>navigator.wakeLock?.request('screen').then(w=>wake=w).catch(()=>{});
 document.addEventListener('visibilitychange',()=>{if(cooking&&!document.hidden)awake()});
 function render(){
-  if(!prefs.setup&&tab==='tonight')tab='welcome';
   refreshMacros();
   $('#view').innerHTML=({tonight:viewTonight,week:viewWeek,book:viewBook,shop:viewShop,you:viewYou,edit:viewEdit,welcome:viewWelcome,recipe:viewRecipe})[tab]();
   document.body.classList.toggle('cook',cooking);document.body.dataset.screen=tab;document.title=(prefs.title||'Olla')+' · recipes and the week';dock();
 }
-function open_(id,cook){if(tab!=='recipe')back=tab;cur=id;tab='recipe';portions=prefs.portions||3;cooking=false;at=0;showIng=false;render();scrollTo(0,0);if(cook)start()}
+function open_(id,cook){done=null;photoMsg='';if(tab!=='recipe')back=tab;cur=id;tab='recipe';portions=prefs.portions||3;cooking=false;at=0;showIng=false;render();scrollTo(0,0);if(cook)start()}
 function focusStep(){render();const li=document.querySelector('.method li.on');li&&li.scrollIntoView({block:'center',behavior:'smooth'})}
 function start(){cooking=true;at=0;awake();focusStep()}
 function stop(){cooking=false;wake?.release().catch(()=>{});wake=null;render();scrollTo(0,0)}
@@ -711,7 +763,7 @@ document.addEventListener('click',e=>{
   else if(act==='go')open_(id,true);
   else if(act==='back'){stop();tab=back;render()}
   else if(act==='start')start();
-  else if(act==='finish'){setMark(cur,{made:(+mark(cur).made||0)+1});stop()}
+  else if(act==='finish'){done=cur;setMark(cur,{made:(+mark(cur).made||0)+1});stop()}
   else if(act==='next'){at++;focusStep()}
   else if(act==='prev'){at--;focusStep()}
   else if(act==='step'&&cooking){const s=+v;at=s===at?Math.min(at+1,byId[cur].steps.length-1):s;focusStep()}
@@ -722,6 +774,8 @@ document.addEventListener('click',e=>{
   else if(act==='gen'){generate()}
   else if(act==='off'){off+=+v;render()}
   else if(act==='swap'){swap(k)}
+  else if(act==='another'){nth++;const y=scrollY;render();scrollTo(0,y)}
+  else if(act==='plan0'||act==='plan1'){off=act==='plan1'?1:0;tab='week';generate();scrollTo(0,0)}
   else if(act==='swap0'){const o=off;off=0;swap(k);off=o;render()}
   else if(act==='lock'){const w=week();w.m[k].lock=!w.m[k].lock;save(w);render()}
   else if(act==='place')place($('#day').value+$('#sl').value,cur);
@@ -788,35 +842,49 @@ const cuisBar=()=>`<div class="pills">${['Peruvian','Italian','French'].map(c=>`
 const avoidBox=()=>`<label class="field">Anything else to avoid<input type="text" data-pref="avoid" value="${esc(prefs.avoid||'')}" placeholder="e.g. coriander, mushrooms"></label>`;
 const perSel=(p,l,o)=>`<label class="line">${l}<select data-pref="${p}">${o.map(([v,t])=>`<option value="${v}" ${String(prefs[p])===String(v)?'selected':''}>${t}</option>`).join('')}</select></label>`;
 const nums=[1,2,3,4,5,6,8].map(n=>[n,n]);
-function viewWelcome(){return `<header><h1>Olla</h1></header><p class="intro">Quick, nutritious meals, a plan for the week and the shopping list to go with it. Four choices make it yours. You can change them later.</p>
-  ${pre('Who are you cooking for?','',`<div class="card">${perSel('portions','Portions at dinner',nums)}${perSel('lunchPortions','Portions at lunch',[[0,0],...nums])}</div>`)}
-  ${pre('Leave out','Dishes swap these for something else, or disappear if they can’t.',dietBar()+avoidBox())}
-  ${pre('Cook more of','',cuisBar())}
-  ${pre('Weeknight dinners','',`<div class="card">${perSel('wk','No longer than',[[20,'20 min'],[25,'25 min'],[35,'35 min'],[45,'45 min']])}</div>`)}
-  <button class="big primary wide" data-act="y_done">Plan my week</button>
-  <p class="mute center">Your choices stay in this browser. There’s no account and nothing is sent anywhere.</p>
-  <details class="opts"><summary>I have a backup</summary>${restoreBox()}</details>`}
+/* setup: one question per screen, any of them can be skipped */
+let ws=0;
+const ios=()=>/iPhone|iPad|iPod/.test(navigator.userAgent)&&!navigator.standalone;
+function viewWelcome(){
+  const step=[
+   ()=>`<h1>How many are eating?</h1><div class="nums">${[1,2,3,4,5,6].map(n=>`<button data-act="w_n" data-v="${n}" aria-pressed="${+prefs.portions===n}">${n}</button>`).join('')}</div>${!HOME&&ios()?'<p class="tip"><b>On an iPhone, do this first:</b> tap Share, then Add to Home Screen, and set up from that icon. Safari can clear a site’s saved data if you don’t open it for a while.</p>':''}<details class="opts"><summary>I have a backup</summary>${restoreBox()}</details>`,
+   ()=>`<h1>Anything to leave out?</h1><p class="mute">Dishes swap these for something else, or disappear if they can’t.</p>${dietBar()}${avoidBox()}`,
+   ()=>`<h1>What do you like?</h1><p class="mute">You’ll see more of these. Pick none for a bit of everything.</p><div class="pics">${[['Peruvian','chaufa'],['Italian','butter_pasta'],['French','nicoise']].map(([c,id])=>`<button data-act="y_cuis" data-v="${c}" aria-pressed="${prefs.cuis.includes(c)}"><img src="${art(byId[id])}" alt=""><b>${c}</b></button>`).join('')}</div><div class="card">${perSel('wk','Weeknight dinners, at most',[[20,'20 min'],[25,'25 min'],[35,'35 min'],[45,'45 min']])}</div>`
+  ][ws]();
+  return `<header class="wiz"><button class="round" data-act="w_back" aria-label="Back">‹</button><span class="dots" role="img" aria-label="Question ${ws+1} of 3">${[0,1,2].map(i=>`<i class="${i<=ws?'on':''}"></i>`).join('')}</span><button class="skip" data-act="w_next">Skip</button></header><div class="wbody">${step}</div>
+  <button class="big primary wide" data-act="w_next">${ws<2?'Next':'Plan my week'}</button><p class="mute center">${HOME?'':'Your choices stay in this browser. There’s no account.'}</p>`}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-act^=w_],[data-act=y_setup],[data-act=y_nophoto]');if(!t)return;const a=t.dataset.act;
+  if(a==='y_nophoto'){if(sure(t))dropPhoto(cur);return}
+  if(a==='y_setup'){ws=0;tab='welcome'}
+  else if(a==='w_n'){prefs.portions=+t.dataset.v;prefs.lunchPortions=+t.dataset.v;savePrefs()}
+  else if(a==='w_back'){if(ws)ws--;else tab='tonight'}
+  else if(a==='w_next'){if(ws<2)ws++;else{prefs.setup=1;savePrefs();navigator.storage?.persist?.().catch(()=>{});tab='week';off=0;generate();scrollTo(0,0);return}}
+  render();scrollTo(0,0)});
 const restoreBox=()=>`<textarea id="restore" rows="4" placeholder="Paste a backup here" aria-label="Backup text"></textarea><label class="filebtn">Or choose a backup file<input type="file" id="restoref" accept=".json,application/json,text/plain"></label><button class="wide" data-act="y_restore">Restore</button><p id="rmsg" role="status"></p>`;
 function viewYou(){
   const hidden=RECIPES.filter(r=>mark(r.id).hide);
-  return `<header><h1>You</h1></header><p class="mute">Everything here is saved in this browser only${HOME?'. Fridge photos and “Ask Claude” do go to Claude when you use them':'. There’s no account and nothing is sent anywhere'}.</p>
+  return `<header><h1>You</h1></header><p class="mute" role="status">${HOME?syncLine()+' Weights and food logs stay on this phone. Fridge photos and “Ask Claude” go to Claude when you use them.':'Everything here is saved in this browser only. There’s no account and nothing is sent anywhere.'}</p>
+  ${!HOME&&ios()?'<p class="tip"><b>On an iPhone:</b> tap Share, then Add to Home Screen, and use Olla from that icon. Safari can clear saved data for sites you don’t open for a while. If you’ve already saved things here, copy a backup first and restore it in the new icon.</p>':''}
   ${pre('Your book','',`<div class="card"><label class="line">Name<input type="text" data-pref="title" value="${esc(prefs.title||'')}" placeholder="Olla" maxlength="24"></label>${perSel('theme','Look',[['auto','Match my phone'],['light','Light'],['dark','Dark']])}${perSel('portions','Portions at dinner',nums)}${perSel('lunchPortions','Portions at lunch',[[0,0],...nums])}<label class="line">Compare Irish supermarket prices<input type="checkbox" data-pref="shops" ${prefs.shops?'checked':''}></label></div>`)}
   ${pre('Leave out','Dishes swap these for something else, or disappear if they can’t. If it’s an allergy, always check the label.',dietBar()+avoidBox())}
   ${pre('Cook more of','',cuisBar())}
   ${pre('Protein and calories','',viewFamily())}
   ${pre('Your recipes','',own.map(o=>`<button class="ownrow" data-act="open" data-id="${esc(o.id)}">${esc(o.n)}</button>`).join('')+`<button class="big wide" data-act="y_add">Add a recipe</button>`)}
   ${hidden.length?pre('Hidden dishes','',hidden.map(r=>`<button class="ownrow" data-act="y_unhide" data-id="${r.id}">${esc(r.n)} <small>show again</small></button>`).join('')):''}
-  ${pre('Backup','Clearing your browser data erases all of this. A backup also moves it to another phone. It includes weights and anything you’ve logged, so keep it private.',`<div class="actions"><button class="big" data-act="y_copy">Copy backup</button>${HOME?'':'<button class="big" data-act="y_file">Save file</button>'}</div><details class="opts"><summary>Restore a backup</summary>${restoreBox()}</details><button class="wide" data-act="y_wipe">Erase everything on this device</button>`)}
+  ${pre('Backup',(HOME?'The shared book is kept for you. A backup is an extra copy, or a way to move it to the public site.':'Clearing your browser data erases all of this. A backup also moves it to another phone.')+' It includes weights and anything you’ve logged, so keep it private. Photos aren’t included.',`<div class="actions"><button class="big" data-act="y_copy">Copy backup</button>${HOME?'':'<button class="big" data-act="y_file">Save file</button>'}</div><details class="opts"><summary>Restore a backup</summary>${restoreBox()}</details><button class="wide" data-act="y_wipe">${HOME?'Clear this phone (the shared book stays)':'Erase everything on this device'}</button>`)}
   ${pre('About','','<p class="mute">Protein and calorie figures are estimates from typical ingredient values. Not every dish has been cooked and checked: those marked “to try” haven’t.</p>')}`;
 }
-function backup(){const d={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith('olla:'))d[k.slice(5)]=JSON.parse(localStorage.getItem(k))}return JSON.stringify({app:'olla',v:1,saved:new Date().toISOString().slice(0,10),data:d})}
+function backup(){const d={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith('olla:')&&!k.startsWith('olla:sync'))d[k.slice(5)]=JSON.parse(localStorage.getItem(k))}return JSON.stringify({app:'olla',v:1,saved:new Date().toISOString().slice(0,10),data:d})}
 function restore(text){
   let b;try{b=JSON.parse(text)}catch(e){return 'That isn’t a complete Olla backup. Copy it again, including the first and last brackets.'}
   const isObj=x=>x&&typeof x==='object'&&!Array.isArray(x);
   if(b?.app!=='olla'||!isObj(b.data))return 'That isn’t an Olla backup.';
   const ok={prefs:isObj,marks:isObj,own:Array.isArray,family:Array.isArray},good=Object.entries(b.data).filter(([k,v])=>ok[k]?.(v)||(/^w:\d{4}-\d{1,2}-\d{1,2}$/.test(k)&&isObj(v)&&isObj(v.m))||(/^log:[\d-]+$/.test(k)&&isObj(v)));
   if(!good.length)return 'That backup is empty.';
-  for(const [k,v] of good){if(k==='prefs'){v.setup=1;v.diet=(Array.isArray(v.diet)?v.diet:[]).filter(d=>DIETS[d]);v.cuis=Array.isArray(v.cuis)?v.cuis:[];v.fixed=isObj(v.fixed)?v.fixed:{}}store.set(k,v)}
+  for(const [k,v] of good){if(k==='prefs'){v.setup=1;v.diet=(Array.isArray(v.diet)?v.diet:[]).filter(d=>DIETS[d]);v.cuis=Array.isArray(v.cuis)?v.cuis:[];v.fixed=isObj(v.fixed)?v.fixed:{};store.set(k,{...prefs,...v})}
+    else if(k==='marks'){const m={...marks};for(const [i,x] of Object.entries(v))if(isObj(x)){const {photo,...rest}=x;m[i]={...m[i],...rest}}store.set(k,m)}
+    else if(k==='own')store.set(k,[...own.filter(o=>!v.some(x=>x?.id===o.id)),...v.filter(x=>isObj(x)&&/^own_\w+$/.test(x.id))]);
+    else store.set(k,v)}
   location.reload();return 'Restored.';
 }
 const applyTheme=()=>{const r=document.documentElement;prefs.theme==='auto'||!prefs.theme?delete r.dataset.theme:r.dataset.theme=prefs.theme};
@@ -824,7 +892,6 @@ const sure=t=>{if(t.dataset.sure)return true;t.dataset.sure=1;t.textContent='Tap
 document.addEventListener('click',e=>{
   const t=e.target.closest('[data-act^=y_]');if(!t)return;const {act,v,id}=t.dataset;
   if(act==='y_cuis'){const s=new Set(prefs.cuis);s.has(v)?s.delete(v):s.add(v);prefs.cuis=[...s];savePrefs();render()}
-  else if(act==='y_done'){prefs.setup=1;savePrefs();tab='tonight';off=0;generate();scrollTo(0,0)}
   else if(act==='y_add')editOwn();
   else if(act==='y_edit')editOwn(cur);
   else if(act==='y_cancel'){tab=back==='edit'?'you':back;draft=null;render()}
@@ -837,7 +904,7 @@ document.addEventListener('click',e=>{
   else if(act==='y_copy')copy(backup(),t);
   else if(act==='y_file'){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([backup()],{type:'application/json'}));a.download='olla-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
   else if(act==='y_restore')$('#rmsg').textContent=restore($('#restore').value);
-  else if(act==='y_wipe'){if(!sure(t))return;for(const k of Object.keys(localStorage))if(k.startsWith('olla:'))localStorage.removeItem(k);location.reload()}
+  else if(act==='y_wipe'){if(!sure(t))return;for(const k of Object.keys(localStorage))if(k.startsWith('olla:'))localStorage.removeItem(k);if(!HOME)try{indexedDB.deleteDatabase('olla')}catch(e){}location.reload()}
 });
 document.addEventListener('change',async e=>{
   if(e.target.id==='restoref'&&e.target.files[0])$('#rmsg').textContent=restore(await e.target.files[0].text());
@@ -848,6 +915,112 @@ document.addEventListener('submit',e=>{if(e.target.id!=='ownr')return;e.preventD
   if(!f.ing.trim()||!f.steps.trim()||!f.n.trim()){$('#ownmsg').textContent='Add a name, at least one ingredient and one step.';return}
   const i=own.findIndex(x=>x.id===o.id);i<0?own.push(o):own[i]=o;store.set('own',own);for(const k in ART)if(k.startsWith(o.id))delete ART[k];loadOwn();draft=null;tab='you';open_(o.id)},true);
 loadOwn();applyTheme();
+loadPhotos();
+/* ---- one shared book (the Claude version): weeks, ticks, favourites, notes, recipes, planning choices.
+   Weights and food logs are never sent: they stay on the phone. ---- */
+const SHARED=['title','portions','lunchPortions','lunch','fresh','wk','diet','avoid','cuis','fixed','boost','shops'];
+const isO=x=>!!x&&typeof x==='object'&&!Array.isArray(x);
+const copyOf=x=>JSON.parse(JSON.stringify(x));
+const noNull=x=>isO(x)?Object.fromEntries(Object.entries(x).filter(([,v])=>v!==null&&v!==undefined).map(([k,v])=>[k,noNull(v)])):x;
+const deep=(a,b)=>{const o={...a};for(const k in b)o[k]=isO(o[k])&&isO(b[k])?deep(o[k],b[k]):b[k];return o};
+/* only what changed; a removed field is written as null */
+function diff(a,b){const o={};for(const k of new Set([...Object.keys(a),...Object.keys(b)])){if(!(k in b))o[k]=null;else if(isO(a[k])&&isO(b[k])){const d=diff(a[k],b[k]);if(Object.keys(d).length)o[k]=d}else if(JSON.stringify(a[k])!==JSON.stringify(b[k]))o[k]=b[k]}return o}
+function docsOf(k,v){
+  if(k.startsWith('w:'))return {['weeks/'+k.slice(2)]:noNull({m:v.m||{},ticks:Object.fromEntries(Object.entries(v.ticks||{}).filter(([,x])=>x)),extra:Object.fromEntries((v.extra||[]).map(n=>[n,1]))})};
+  if(k==='marks')return Object.fromEntries(Object.entries(v).map(([i,m])=>['marks/'+i,noNull(m)]).filter(([,m])=>Object.keys(m).length));
+  if(k==='own')return Object.fromEntries(v.map(o=>['own/'+o.id,noNull(o)]));
+  if(k==='prefs')return {'settings/shared':copyOf(Object.fromEntries(SHARED.map(s=>[s,v[s]]).filter(([,x])=>x!==undefined)))};
+  return {};
+}
+const PREFIX=k=>k.startsWith('w:')?'weeks/'+k.slice(2):k==='marks'?'marks/':k==='own'?'own/':k==='prefs'?'settings/shared':null;
+const shared={state:'connecting',ready:false,remote:{},base:{},pending:store.get('sync:pending',{}),flight:{},fresh:[],db:null};
+function localDocs(){const o={};for(const k of localKeys())if(PREFIX(k))Object.assign(o,docsOf(k,store.get(k,k==='own'?[]:{})));return o}
+function localKeys(){const l=[];try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith('olla:'))l.push(k.slice(5))}}catch(e){}return l}
+const keepPending=()=>store.raw('sync:pending',Object.fromEntries([...new Set([...Object.keys(shared.flight),...Object.keys(shared.pending)])].map(p=>[p,join(shared.flight[p],shared.pending[p])])));
+const join=(a,b)=>b===undefined?a:a===undefined||a==='DEL'||b==='DEL'?b:deep(a,b);
+function push(k,v){
+  const pre=PREFIX(k);if(!pre)return;
+  const now=docsOf(k,v),paths=new Set([...Object.keys(now),...Object.keys(shared.base).filter(p=>p.startsWith(pre))]);
+  for(const p of paths){
+    if(!now[p]){if(pre==='own/'){shared.pending[p]='DEL';delete shared.base[p]}else if(shared.base[p]){const d=diff(shared.base[p],{});if(Object.keys(d).length)shared.pending[p]=join(shared.pending[p],d);delete shared.base[p]}else continue}
+    else{const d=diff(shared.base[p]||{},now[p]);if(!Object.keys(d).length)continue;shared.pending[p]=join(shared.pending[p]==='DEL'?undefined:shared.pending[p],d);shared.base[p]=copyOf(now[p])}
+    flush(p);
+  }
+  keepPending();
+}
+async function flush(p,again){
+  if(!shared.ready||shared.flight[p]!==undefined||shared.pending[p]===undefined||shared.state==='readonly')return;
+  const x=shared.flight[p]=shared.pending[p];delete shared.pending[p];const ref=shared.db.doc(p);let err=null;
+  try{if(x==='DEL')await ref.delete();else if(shared.remote[p])await ref.update(x);else await ref.set(noNull(shared.base[p]||x))}catch(e){err=e||{}}
+  delete shared.flight[p];
+  if(err){
+    const was=shared.state;shared.pending[p]=join(x,shared.pending[p]);
+    if(err.code==='invalid_argument'){if(!shared.remote[p]&&x!=='DEL'&&!shared.can){shared.state='readonly'}else if(shared.can===false)shared.state='readonly';else delete shared.pending[p]}
+    else if(err.code==='quota_exceeded')shared.state='full';
+    else if(!again)setTimeout(()=>flush(p,true),1500+Math.random()*1500);
+    else shared.state='offline';
+    if(was!==shared.state)softRender();
+  }else{if(shared.state!=='on'){shared.state='on';softRender()}if(shared.pending[p]!==undefined)flush(p)}
+  keepPending();
+}
+/* the shared copy, plus anything of ours still on its way */
+function applyRemote(){
+  const synced=store.get('sync:joined',0),docs={};
+  for(const [p,d] of Object.entries(shared.remote))docs[p]=noNull(d);
+  for(const src of [shared.flight,shared.pending])for(const [p,x] of Object.entries(src))if(x==='DEL')delete docs[p];else docs[p]=noNull(deep(docs[p]||shared.base[p]||{},x));
+  shared.fresh=[];
+  if(!synced){for(const [p,d] of Object.entries(shared.base))if(!docs[p]){docs[p]=d;if(!p.startsWith('settings')&&!(p.startsWith('weeks/')&&!Object.keys(d.m||{}).length))shared.fresh.push(p)}if(!shared.fresh.length)store.raw('sync:joined',1)}
+  const before=JSON.stringify(shared.base);shared.base=copyOf(docs);
+  if(before===JSON.stringify(shared.base))return false;
+  marks={};own=[];const weeks=new Set();
+  for(const [p,d] of Object.entries(docs)){const [c,id]=p.split('/');
+    if(c==='marks'&&/^\w+$/.test(id))marks[id]=copyOf(d);
+    else if(c==='own')own.push({...copyOf(d),id});
+    else if(c==='weeks'&&/^\d{4}-\d{1,2}-\d{1,2}$/.test(id)){weeks.add('w:'+id);store.raw('w:'+id,{m:isO(d.m)?Object.fromEntries(Object.entries(d.m).filter(([k,v])=>/^[0-6][ld]$/.test(k)&&isO(v)&&typeof v.id==='string')):{},ticks:isO(d.ticks)?d.ticks:{},extra:Object.keys(isO(d.extra)?d.extra:{})})}
+    else if(c==='settings')Object.assign(prefs,safePrefs(d));
+  }
+  if(synced)for(const k of localKeys())if(k.startsWith('w:')&&!weeks.has(k))store.drop(k);
+  store.raw('marks',marks);store.raw('own',own);store.raw('prefs',prefs);
+  loadOwn();applyTheme();return true;
+}
+function safePrefs(d){const o={};for(const k of SHARED)if(d[k]!==undefined)o[k]=d[k];
+  for(const k of ['title','avoid','lunch'])if(k in o)o[k]=String(o[k]).slice(0,300);
+  for(const k of ['portions','lunchPortions','fresh','wk'])if(k in o)o[k]=+o[k]||0;
+  if('diet' in o)o.diet=(Array.isArray(o.diet)?o.diet:[]).filter(x=>DIETS[x]);if('cuis' in o)o.cuis=(Array.isArray(o.cuis)?o.cuis:[]).filter(x=>['Peruvian','Italian','French'].includes(x));
+  if('fixed' in o)o.fixed=Object.fromEntries(Object.entries(isO(o.fixed)?o.fixed:{}).filter(([k,v])=>/^[0-6][ld]$/.test(k)&&typeof v==='string'&&/^\w+$/.test(v)));
+  if('portions' in o&&!o.portions)o.portions=3;return o}
+/* never redraw under someone's fingers */
+let dirty=false;
+function softRender(){const a=document.activeElement;if(cooking||tab==='edit'||tab==='welcome'||(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)&&a.type!=='checkbox'&&a.type!=='file')){dirty=true;return}dirty=false;if(tab==='recipe'&&!byId[cur])tab='book';const y=scrollY;render();scrollTo(0,y)}
+document.addEventListener('focusout',()=>setTimeout(()=>dirty&&softRender(),50));
+async function connect(){
+  if(!HOME||!window.claude?.use){shared.state='local';return}
+  const slow=setTimeout(()=>{if(!shared.ready){shared.state='offline';softRender()}},10000);
+  const [db,user]=await Promise.all([claude.use('db').catch(()=>null),claude.use('user').catch(()=>null)]);
+  claude.use('assets').then(a=>{assets=a;if(a)softRender()}).catch(()=>{});
+  if(!db){clearTimeout(slow);shared.state='local';softRender();return}
+  shared.db=db;shared.base=localDocs();
+  try{shared.can=await user?.can?.('data.write')}catch(e){}
+  const seen={},parts={};
+  for(const c of ['weeks','marks','own','settings'])db.collection(c).onSnapshot(s=>{
+    parts[c]=Object.fromEntries(s.docs.map(d=>[c+'/'+d.id,copyOf(d.data()||{})]));
+    if(!s.metadata.fromCache)seen[c]=1;
+    if(Object.keys(seen).length<4)return;
+    shared.remote=Object.assign({},...Object.values(parts));
+    const first=!shared.ready;shared.ready=true;clearTimeout(slow);
+    if(first||shared.state==='offline')shared.state=shared.can===false?'readonly':'on';
+    if(applyRemote()||first)softRender();
+    if(first)for(const p of Object.keys(shared.pending))flush(p);
+  },()=>{shared.state='offline';softRender()});
+}
+addEventListener('online',()=>{for(const p of Object.keys(shared.pending))flush(p)});
+const syncLine=()=>!HOME?'':({on:'Shared: changes show on every phone that has this book.',connecting:'Opening the shared book…',offline:'Can’t reach the shared book. Changes are kept on this phone and sent when it’s back.',readonly:'You can see this book but not change it. Ask its owner to set you to “Can edit”.',full:'The shared book is full, so new changes aren’t saving.',local:'Shared saving isn’t available here. Changes stay on this phone.'})[shared.state];
+const syncAlert=()=>HOME&&['offline','readonly','full'].includes(shared.state)?`<p class="alert" role="status">${syncLine()}</p>`:'';
+const shareCard=()=>shared.fresh.length&&shared.ready&&shared.state==='on'?`<div class="nudge"><b>Add this phone’s plans to the shared book?</b><p>${shared.fresh.length} thing${shared.fresh.length>1?'s':''} saved here before sharing: weeks, favourites, notes or recipes.</p><div class="actions"><button class="primary" data-act="y_share">Add them</button><button data-act="y_noshare">Leave them out</button></div></div>`:'';
+document.addEventListener('click',e=>{const t=e.target.closest('[data-act=y_share],[data-act=y_noshare]');if(!t)return;
+  const l=shared.fresh;shared.fresh=[];store.raw('sync:joined',1);
+  if(t.dataset.act==='y_share'){for(const p of l){shared.pending[p]=copyOf(shared.base[p]);flush(p)}keepPending();render()}else{applyRemote();render()}});
+sync={push};connect();
 render();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script></body></html>
