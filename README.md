@@ -1,6 +1,6 @@
 # Olla
 
-Quick, nutritious recipes with step-by-step cooking, a weekly lunch and dinner plan, and the shopping list to go with it. Mostly Peruvian, Italian and French, with plenty of beans and lentils.
+One dish fills the screen. Swipe for another, tap to cook it. **Find** is a map of your kitchen: tap what you've got and the dishes that use it appear around it. **Plan** fills a week of lunches and dinners and writes the shopping list. Mostly Peruvian, Italian and French, with plenty of beans and lentils.
 
 Site: https://gavintwhyte.github.io/Olla/
 
@@ -16,3 +16,5 @@ Settings, family targets, notes, favourites, photos and recipes you add are save
 - Supermarket prices were read online in Ireland on 29 December 2026 and will have changed.
 
 The whole site is one file, `index.html`. It also works offline once opened.
+
+Fonts: Caprasimo and Figtree, both under the SIL Open Font License.
