@@ -188,6 +188,9 @@ body.cook .dock{background:linear-gradient(transparent,var(--dish) 35%)}body.coo
 @media(max-width:350px){.sums{padding:14px;gap:10px}.sums b{font-size:23px}.sums b small{display:block}}
 @media(min-width:900px){.stage{height:max(86svh,740px)}.tlwrap{padding:0 5vw}}
 .edit .actions{flex-wrap:wrap}.edit .actions button{flex:1 1 40%}
+.awayt{font:700 14px Figtree,sans-serif;background:var(--dish);color:#fff;border-radius:99px;padding:5px 12px;margin-left:12px;vertical-align:middle}.hab .ownrow{width:100%}.hab .card{margin:0 0 12px}.dows{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;margin:10px 0}.dows button{padding:0;min-height:44px;min-width:0;border-radius:12px}.trip{display:flex;justify-content:space-between;align-items:center;margin:6px 0}#tripf{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}.hab .card input{min-height:44px;width:120px}#tripf label{min-width:0}#tripf input{display:block;width:100%;min-width:0;box-sizing:border-box;-webkit-appearance:none;appearance:none;font-size:16px;padding:8px 10px;min-height:46px}#tripf .primary{grid-column:1/-1}
+@media(max-width:350px){#tripf{grid-template-columns:minmax(0,1fr)}.hab .card{padding:12px 8px}}
+.awayt{margin-left:4px;display:inline-block}.hab .card input,#tripf input,.edit input{border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);padding:6px 10px;font:600 16px Figtree,sans-serif}#tripf label{display:flex;flex-direction:column;align-items:stretch;gap:4px}
 </style></head><body>
 <main id="view"></main>
 <div id="toast" role="status" hidden></div><div id="timers"></div>
@@ -825,7 +828,7 @@ document.addEventListener('click',e=>{
   else if(act==='f_ate'){const r=byId[cur];addEntry(0,{id:r.id,n:r.n,k:r.k,p:r.p});t.textContent='Added to today';t.disabled=true}
 });
 /* taking someone off the list takes their log with them; everyone after them moves up */
-function dropPerson(i){for(const k of localKeys())if(/^log:/.test(k)||k==='habits'){const a=store.get(k,{}),o={};if(i===0&&mine.on)for(const e of a[0]||[])if(e.i)mine.queue('',{i:e.i},true);for(const j in a)if(+j!==i)o[+j>i?+j-1:j]=a[j];store.raw(k,o)}if(i===0&&mine.on)mine.queueAll();if(prefs.who>=i)prefs.who=Math.max(0,(+prefs.who||0)-1);store.set('prefs',prefs)}
+function dropPerson(i){for(const k of localKeys())if(/^log:/.test(k)||k==='habits'||k==='away'){const a=store.get(k,{}),o={};if(i===0&&mine.on)for(const e of a[0]||[])if(e.i)mine.queue('',{i:e.i},true);for(const j in a)if(+j!==i)o[+j>i?+j-1:j]=a[j];store.raw(k,o)}if(i===0&&mine.on)mine.queueAll();if(prefs.who>=i)prefs.who=Math.max(0,(+prefs.who||0)-1);store.set('prefs',prefs)}
 /* ---- the timeline: what you ate goes up, how you moved goes down ---- */
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const dayDate=o=>{const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()+o);return d};
@@ -854,21 +857,30 @@ function setEntry(o,id,patch){const l=rawDay(o),j=l.findIndex(e=>e.i===id);if(j<
 const planOn=(o,s)=>{const d=dayDate(o),dow=(d.getDay()+6)%7;d.setDate(d.getDate()-dow);const v=store.get('w:'+key(d),{m:{}}).m?.[dow+s];return v&&byId[v.id]?v:null};
 const SLOT={l:[780,870,660,960,'Lunch'],d:[1140,1230,1020,1380,'Dinner']}; /* usual time, counted from, window */
 /* habits: things you do most days, counted by themselves until you say otherwise */
-const habits=()=>{const a=store.get('habits',{})[who()];return Array.isArray(a)?a.filter(h=>isO(h)&&/^h\w{1,40}$/.test(h.i)):[]};
+const habits=()=>{const a=store.get('habits',{})[who()];return Array.isArray(a)?a.filter(h=>isO(h)&&/^h\w{1,40}$/.test(h.i)).map(h=>({...h,p:+h.p||0,k:+h.k||0,x:+h.x||1})):[]};
 function putHabit(h,del){const a=store.get('habits',{}),i=who();a[i]=habits().filter(x=>x.i!==h.i);if(!del)a[i].push(h);store.raw('habits',a);if(i===0)mine.queue('9999-12-31',h,del)}
-const habitOn=(h,o)=>{const d=dayDate(o),w=(d.getDay()+6)%7;return iso(d)>=h.from&&(!h.till||iso(d)<h.till)&&(h.days!=='wk'||w<5)};
+const habitOn=(h,o)=>{const d=dayDate(o),w=(d.getDay()+6)%7;return iso(d)>=h.from&&(!h.till||iso(d)<h.till)&&onDay(h.days,w)&&(h.w==='away')===isAway(o)};
+const DL=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],daySet=d=>d==='wk'?'01234':/^[0-6]{1,7}$/.test(d)?[...new Set(d)].sort().join(''):'0123456',onDay=(d,w)=>daySet(d).includes(w);
+const dayWords=d=>{const s=daySet(d);if(s.length===7)return 'Every day';if(s.length>2&&'0123456'.includes(s))return DL[s[0]]+' to '+DL[s.at(-1)];return [...s].map(x=>DL[x]).join(', ')};
+/* trips: the home routine and the home plan pause, and away habits take over */
+const isDay=x=>/^\d{4}-\d\d-\d\d$/.test(x);
+const trips=()=>{const a=store.get('away',{})[who()];return Array.isArray(a)?a.filter(t=>isO(t)&&isDay(t.from)&&isDay(t.till)):[]};
+const isAway=o=>{const d=iso(dayDate(o));return trips().some(t=>d>=t.from&&d<=t.till)};
+function putTrip(t,del){const a=store.get('away',{}),i=who();a[i]=trips().filter(x=>x.i!==t.i);if(!del)a[i].push(t);store.raw('away',a);if(i===0)mine.queue('9999-12-30',t,del)}
+/* a changed habit starts today, so earlier days keep what they had */
+function changeHabit(id,patch){const h=habits().find(x=>x.i===id),t=iso(dayDate(0));if(!h)return id;if(h.from>=t){putHabit({...h,...patch});return id}putHabit({...h,till:t});const n={...h,...patch,i:'h'+newId(),from:t};delete n.till;putHabit(n);return n.i}
 /* everything on one day. Planned meals count once their time has passed, unless you logged something else or said no */
 function dayOf(o){
-  const raw=rawDay(o),l=raw.filter(e=>!e.skip),skip=raw.filter(e=>e.skip).map(e=>e.skip),t=nowMin();
-  for(const s of ['l','d']){const v=planOn(o,s);if(!v||skip.includes(s))continue;const [at,from,a,b]=SLOT[s],r=byId[v.id];
+  const raw=rawDay(o),away=isAway(o),l=raw.filter(e=>!e.skip),skip=raw.filter(e=>e.skip).map(e=>e.skip),t=nowMin();
+  for(const s of ['l','d']){const v=!away&&planOn(o,s);if(!v||skip.includes(s))continue;const [at,from,a,b]=SLOT[s],r=byId[v.id];
     if(l.some(e=>!e.mv&&!e.plan&&(e.id===v.id||(e.at>=a&&e.at<b&&e.k*e.x>=250))))continue;
     const past=o<0||(o===0&&t>=from);if(past&&prefs.auto===false)continue;
     l.push({i:'plan_'+s,plan:s,id:r.id,n:r.n,k:r.k,p:r.p,x:1,at,soon:!past});
   }
-  for(const h of habits()){if(!habitOn(h,o)||skip.includes(h.i)||l.some(e=>e.n===h.n&&!!e.mv===!!h.mv))continue;const {from,days,till,...x}=h,e=tidyE(x),past=o<0||(o===0&&t>=e.at);l.push({...e,plan:h.i,habit:h.days,soon:!past})}
+  for(const h of habits()){if(!habitOn(h,o)||skip.includes(h.i)||l.some(e=>e.n===h.n&&!!e.mv===!!h.mv))continue;const {from,days,till,w,...x}=h,e=tidyE(x),past=o<0||(o===0&&t>=e.at);l.push({...e,plan:h.i,habit:h.days,soon:!past})}
   l.sort((a,b)=>a.at-b.at);
   const sum=(f,g)=>Math.round(l.filter(f).reduce((a,e)=>a+g(e),0)),food=e=>!e.mv&&!e.soon;
-  return {l,p:sum(food,e=>e.p*e.x),k:sum(food,e=>e.k*e.x),ahead:sum(e=>e.soon&&!e.mv,e=>e.p*e.x),min:sum(e=>e.mv&&!e.soon,e=>e.min),burn:sum(e=>e.mv&&!e.soon,e=>e.k),assumed:l.filter(e=>e.plan&&!e.soon).length};
+  return {l,away,p:sum(food,e=>e.p*e.x),k:sum(food,e=>e.k*e.x),ahead:sum(e=>e.soon&&!e.mv,e=>e.p*e.x),min:sum(e=>e.mv&&!e.soon,e=>e.min),burn:sum(e=>e.mv&&!e.soon,e=>e.k),assumed:l.filter(e=>e.plan&&!e.soon).length};
 }
 const target=()=>family[who()]?targets(family[who()]):null;
 const dayName=o=>o===0?'Today':o===-1?'Yesterday':o===1?'Tomorrow':dayDate(o).toLocaleDateString('en-IE',{weekday:'long'});
@@ -878,7 +890,7 @@ let dayAt=0,openE=null,sayBusy=false,sayMsg='',sayText='';
 function strip(mid=0){
   const days=[-3,-2,-1,0,1,2,3].map(x=>mid+x),D=days.map(dayOf),X=m=>7+Math.max(0,Math.min(1,(m-360)/1020))*36;
   return `<div class="tl" role="group" aria-label="Your days">${days.map((o,j)=>{const d=D[j],t=o>0?d.ahead:d.p;
-    const bars=d.l.map(e=>{const x=X(e.at);if(e.mv){const h=Math.min(20,5+e.min*.5);return `<rect class="mv${e.plan?(e.soon?' soon':' guess'):''}" x="${x-3}" y="46" width="6" height="${h}" rx="3"/>`}const h=Math.max(5,Math.min(40,e.p*e.x*.8));return `<rect class="${e.soon?'soon':e.plan?'guess':'ate_'}" x="${x-3}" y="${42-h}" width="6" height="${h}" rx="3"/>`}).join('');
+    const bars=d.l.map(e=>{const x=X(e.at);if(!e.mv&&e.p*e.x<1)return '';if(e.mv){const h=Math.min(20,5+e.min*.5);return `<rect class="mv${e.plan?(e.soon?' soon':' guess'):''}" x="${x-3}" y="46" width="6" height="${h}" rx="3"/>`}const h=Math.max(5,Math.min(40,e.p*e.x*.8));return `<rect class="${e.soon?'soon':e.plan?'guess':'ate_'}" x="${x-3}" y="${42-h}" width="6" height="${h}" rx="3"/>`}).join('');
     const say=`${o>0?'planned protein':'protein'}${d.min?', '+d.min+' min moving':''}`;
     return `<button data-act="l_day" data-v="${o}" ${o===mid?'aria-current="date"':''} class="${o===0?'today':''}"><svg viewBox="0 0 50 68" aria-hidden="true"><path d="M2 44h46"/>${bars}</svg><b>${o===0?'Today':dayDate(o).toLocaleDateString('en-IE',{weekday:'short'})}</b><small>${t?t+' g':'–'}</small><span class="sr">${say}</span></button>`}).join('')}</div>`;
 }
@@ -972,10 +984,10 @@ function viewDay(){
   const rows=d.l.map(e=>{
     let mark_='';if(!seen&&(e.soon||e.at>nowMin())){seen=true;mark_=`<li class="nowl"><time>${hhmm(nowMin())}</time><span>Now</span></li>`}
     if(!e.mv&&!e.soon)run+=e.p*e.x;const on=openE===e.i,r=e.id&&byId[e.id];
-    return mark_+`<li class="${e.mv?'mvd':''}${e.soon?' soonl':''}"><time>${hhmm(e.at)}</time><button class="ev" data-act="l_open" data-v="${e.i}" aria-expanded="${on}">${r?img(r):`<span class="dot">${ic(e.mv?'move':'cook')}</span>`}<span><b>${esc(e.n)}</b><small>${e.mv?`${e.min} min${e.k?' · about '+e.k+' kcal':''}`:`${Math.round(e.p*e.x)} g protein · ${Math.round(e.k*e.x)} kcal`}${e.habit?(e.soon?' · your usual, later':' · your usual'):e.plan?(e.soon?' · planned':' · from your plan'):e.est?' · estimate':''}</small></span>${e.mv||e.soon?'':`<em>${Math.round(run)} g<small>total</small></em>`}</button>
+    return mark_+`<li class="${e.mv?'mvd':''}${e.soon?' soonl':''}"><time>${hhmm(e.at)}</time><button class="ev" data-act="l_open" data-v="${e.i}" aria-expanded="${on}">${r?img(r):`<span class="dot">${ic(e.mv?'move':'cook')}</span>`}<span><b>${esc(e.n)}</b><small>${e.mv?`${e.min} min${e.k?' · about '+e.k+' kcal':''}`:(e.p||e.k?`${Math.round(e.p*e.x)} g protein · ${Math.round(e.k*e.x)} kcal`:'Supplement')}${e.habit?(e.soon?' · your usual, later':' · your usual'):e.plan?(e.soon?' · planned':' · from your plan'):e.est?' · estimate':''}</small></span>${e.mv||e.soon||!e.p?'':`<em>${Math.round(run)} g<small>total</small></em>`}</button>
     ${on?`<div class="edit">${e.plan?`<div class="actions">${e.soon?'':`<button data-act="l_ate" data-v="${e.plan}">${e.mv?'Did it':'I ate it'}</button>`}<button data-act="l_skip" data-v="${e.plan}">${e.habit?'Not today':e.soon?'Won’t eat it':'Didn’t eat it'}</button>${e.habit?`<button data-act="l_unhab" data-v="${e.plan}">Stop this habit</button>`:''}${r?`<button data-act="open" data-id="${r.id}">See recipe</button>`:''}</div>`
       :`${e.mv?`<label class="line">Minutes<input type="number" inputmode="numeric" min="1" max="600" data-le="min" data-v="${e.i}" value="${e.min}"></label>`:`<div class="seg" role="group" aria-label="Portion">${[.5,1,1.5,2].map(x=>`<button data-act="l_x" data-v="${e.i}" data-k="${x}" aria-pressed="${e.x===x}">${x===.5?'½':x===1.5?'1½':x}</button>`).join('')}</div>`}<label class="line">Time<input type="time" data-le="at" data-v="${e.i}" value="${hhmm(e.at)}"></label><div class="actions"><button data-act="l_rm" data-v="${e.i}">Remove</button><button data-act="l_hab" data-v="${e.i}" data-k="all">Every day</button><button data-act="l_hab" data-v="${e.i}" data-k="wk">Weekdays</button>${r?`<button data-act="open" data-id="${r.id}">See recipe</button>`:''}</div>`}</div>`:''}</li>`}).join('')+(!seen&&d.l.length?`<li class="nowl"><time>${hhmm(nowMin())}</time><span>Now</span></li>`:'');
-  return `<header class="split"><h1>${dayName(o)}</h1><button class="round" data-act="l_close" aria-label="Close">×</button></header>${pills}
+  return `<header class="split"><h1>${dayName(o)}${d.away?' <small class="awayt">Away</small>':''}</h1><button class="round" data-act="l_close" aria-label="Close">×</button></header>${pills}
   <div class="tlbig">${(m=>`<div class="mhead"><button class="tlmove" data-act="l_mon" data-v="-1" aria-label="Month before">‹</button><span><b>${m.name}</b><small>${monthSay(m)}</small></span><button class="tlmove" data-act="l_mon" data-v="1" aria-label="Month after">›</button></div><div class="mon" id="mon" data-a="${m.a}" data-n="${m.n}">${m.svg}</div>`)(month(o))}</div>
   <div class="tlbox"><button class="tlmove" data-act="l_day" data-v="${o-1}" aria-label="Day before">‹</button>${strip(o)}<button class="tlmove" data-act="l_day" data-v="${o+1}" aria-label="Day after">›</button></div>
   <p class="key"><i class="k1"></i>Eaten <i class="k2"></i>Counted for you <i class="k3"></i>Moving</p>
@@ -988,8 +1000,17 @@ function viewDay(){
   ${d.min&&t&&o<=0?'<p class="mute">Your calorie target already allows for your usual activity, so exercise isn’t added on top.</p>':''}
   ${o<=0?nextMeal(d,t):''}
   ${o<=0?`<details class="opts" id="d-own"><summary>Add the numbers yourself</summary><form id="own"><input type="text" id="ownn" placeholder="What" aria-label="What you ate"><input type="number" id="ownp" placeholder="g protein" aria-label="Grams of protein" min="0" max="200"><input type="number" id="ownk" placeholder="kcal" aria-label="Calories" min="0" max="3000"><button class="primary">Add</button></form></details>`:''}
-  <details class="opts" id="d-auto"><summary>Less typing</summary><label><input type="checkbox" data-pref="auto" ${prefs.auto!==false?'checked':''}>Count planned meals once their time has passed</label><p class="mute">Something you do most days? Add it once, tap it, and choose Every day or Weekdays. It then counts by itself.</p>${ytBox()}</details>
+  <details class="opts" id="d-hab"><summary>Your routine${habits().some(h=>!h.till)?` (${habits().filter(h=>!h.till||h.till>iso(dayDate(0))).length})`:''}</summary>${habBox()}</details>
+  <details class="opts" id="d-auto"><summary>Less typing</summary><label><input type="checkbox" data-pref="auto" ${prefs.auto!==false?'checked':''}>Count planned meals once their time has passed</label>${ytBox()}</details>
   ${mine.card()}`;
+}
+let openH=null;
+function habBox(){
+  const t=iso(dayDate(0)),l=habits().filter(h=>!h.till||h.till>t).sort((a,b)=>(a.w==='away')-(b.w==='away')||a.at-b.at),nice=x=>new Date(x+'T12:00').toLocaleDateString('en-IE',{day:'numeric',month:'short'});
+  return `<p class="mute">These count by themselves on the days you choose. A change starts today and leaves earlier days alone.</p>${l.map(h=>`<div class="hab"><button class="ownrow" data-act="l_hopen" data-v="${h.i}" aria-expanded="${openH===h.i}">${esc(h.n)} <small>${h.w==='away'?'When away':dayWords(h.days)} · ${h.mv?h.min+' min':h.p||h.k?Math.round(h.p*h.x)+' g protein':'supplement'}</small></button>
+  ${openH===h.i?`<div class="card">${h.mv?`<label class="line">Minutes<input type="number" inputmode="numeric" data-lh="min" data-v="${h.i}" value="${h.min}" min="1" max="600"></label>`:`<label class="line">Protein, g<input type="number" inputmode="numeric" data-lh="p" data-v="${h.i}" value="${Math.round(h.p*h.x)}" min="0" max="400"></label><label class="line">Calories<input type="number" inputmode="numeric" data-lh="k" data-v="${h.i}" value="${Math.round(h.k*h.x)}" min="0" max="5000"></label>`}<label class="line">Time<input type="time" data-lh="at" data-v="${h.i}" value="${hhmm(h.at)}"></label>${h.w==='away'?'':`<div class="dows" role="group" aria-label="Days">${DL.map((n,j)=>`<button data-act="l_hday" data-v="${h.i}" data-k="${j}" aria-pressed="${onDay(h.days,j)}" aria-label="${n}">${n[0]}</button>`).join('')}</div>`}<button data-act="l_hoff" data-v="${h.i}">Stop counting this</button></div>`:''}</div>`).join('')||'<p class="mute">Nothing yet. Add something once, tap it, and choose Every day or Weekdays.</p>'}
+  <h2 class="sec">Trips</h2><p class="mute">While you’re away your home routine and meal plan pause.</p>${trips().filter(x=>x.till>=t).sort((a,b)=>a.from<b.from?-1:1).map(x=>`<p class="trip"><span>${nice(x.from)} to ${nice(x.till)}</span><button data-act="l_troff" data-v="${x.i}" aria-label="Remove trip from ${nice(x.from)}">Remove</button></p>`).join('')}
+  <form id="tripf"><label>From<input type="date" id="tr1" value="${iso(dayDate(dayAt))}"></label><label>To<input type="date" id="tr2" value="${iso(dayDate(dayAt))}"></label><button class="primary">Add trip</button></form>`;
 }
 function dayTo(o){dayAt=Math.max(-400,Math.min(13,o));openE=null;sayMsg='';sayText='';tab='day'}
 document.addEventListener('click',e=>{const t=e.target.closest('[data-act^=l_]');if(!t)return;const {act,v,k}=t.dataset,y=scrollY,from=tab;
@@ -1003,6 +1024,10 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-act^=l_]')
   else if(act==='l_rm'){rmEntry(dayAt,v);openE=null}
   else if(act==='l_skip'){addEntry(dayAt,{skip:v});openE=null}
   else if(act==='l_hab'){const e=rawDay(dayAt).find(x=>x.i===v),{i,est,...x}=e;putHabit({...x,i:'h'+newId(),days:k,from:iso(dayDate(Math.min(1,dayAt+1)))});openE=null;toast('Counted '+(k==='wk'?'every weekday':'every day')+' from now on')}
+  else if(act==='l_hopen')openH=openH===v?null:v;
+  else if(act==='l_hday'){const h=habits().find(x=>x.i===v),s=new Set(daySet(h.days));s.has(k)?s.size>1&&s.delete(k):s.add(k);openH=changeHabit(v,{days:[...s].sort().join('')})}
+  else if(act==='l_hoff'){const h=habits().find(x=>x.i===v),t0=iso(dayDate(0));if(h)h.from>=t0?putHabit(h,true):putHabit({...h,till:t0});openH=null;toast('Stopped. Earlier days keep it.')}
+  else if(act==='l_troff')putTrip({i:v},true)
   else if(act==='l_unhab'){const h=habits().find(x=>x.i===v);if(h)putHabit({...h,till:iso(dayDate(dayAt))});openE=null;toast('Stopped. Earlier days keep it.')}
   else if(act==='l_ate'&&v[0]==='h'){const {i,plan,habit,soon,...x}=dayOf(dayAt).l.find(e=>e.plan===v);addEntry(dayAt,x);openE=null}
   else if(act==='l_ate'){const r=byId[planOn(dayAt,v).id];addEntry(dayAt,{id:r.id,n:r.n,k:r.k,p:r.p,at:SLOT[v][0]});openE=null}
@@ -1014,11 +1039,13 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-act^=l_]')
   render();scrollTo(0,y);
 });
 document.addEventListener('change',e=>{const t=e.target;
+  if(t.dataset.lh){const f=t.dataset.lh,h=habits().find(x=>x.i===t.dataset.v);if(h){let p;if(f==='at'){const m=/^(\d+):(\d+)/.exec(t.value);p=m&&{at:+m[1]*60+ +m[2]}}else p={[f]:num(t.value,f==='min'?1:0,f==='k'?5000:f==='p'?400:600),x:1,...(f==='p'?{k:Math.round(h.k*h.x)}:f==='k'?{p:Math.round(h.p*h.x)}:{})};if(p)openH=changeHabit(h.i,p)}const y=scrollY;render();scrollTo(0,y);return}
   if(t.dataset.le){if(t.dataset.le==='at'){const m=/^(\d+):(\d+)/.exec(t.value);if(m)setEntry(dayAt,t.dataset.v,{at:+m[1]*60+ +m[2]})}else{const x=rawDay(dayAt).find(q=>q.i===t.dataset.v),n=num(t.value,1,600);if(x)setEntry(dayAt,t.dataset.v,{min:n,k:x.k*n/x.min})}const y=scrollY;render();scrollTo(0,y)}
   if(t.id==='platep'&&t.files[0])say('',t.files[0]);
   if(t.id==='ytf'&&t.files[0])ytRead(t.files[0]);
 });
 document.addEventListener('submit',e=>{if(e.target.id==='say'){e.preventDefault();e.stopImmediatePropagation();const v=$('#sayt').value.trim();if(v&&!sayBusy)say(v)}
+  else if(e.target.id==='tripf'){e.preventDefault();e.stopImmediatePropagation();let a=$('#tr1').value,b=$('#tr2').value;if(!isDay(a)||!isDay(b))return;if(b<a)[a,b]=[b,a];putTrip({i:'a'+newId(),from:a,till:b});const y=scrollY;render();scrollTo(0,y);toast('Trip added')}
   else if(e.target.id==='own'){e.preventDefault();e.stopImmediatePropagation();const p=+$('#ownp').value||0,k=+$('#ownk').value||0;if(!p&&!k)return;addEntry(dayAt,{n:$('#ownn').value.trim()||'Other',p,k});render()}},true);
 document.addEventListener('keydown',e=>{if(e.target.id==='sayt'&&e.key==='Enter'&&!e.shiftKey){e.preventDefault();e.target.form.requestSubmit()}});
 
@@ -1041,7 +1068,7 @@ const ytBox=()=>`<div class="yt"><b>Workouts you followed on YouTube</b>${yt?.le
 const mine={on:HOME&&store.get('sync:mine',0),pending:store.get('sync:minep',{}),db:null,uid:null,live:false,busy:false,off:null,
   keep(){store.raw('sync:minep',mine.pending)},
   queue(d,e,del){if(!mine.on)return;const {i,...x}=e;mine.pending[i]=del?'DEL':{d,...x};mine.keep();mine.flush()},
-  queueAll(){for(const k of localKeys())if(/^log:\d+-\d+-\d+$/.test(k)){const [y,m,d]=k.slice(4).split('-').map(Number),o=Math.round((new Date(y,m-1,d,12)-dayDate(0))/864e5);for(const e of rawDay(o,0)){const {i,...x}=e;mine.pending[i]={d:iso(dayDate(o)),...x}}}for(const h of (store.get('habits',{})[0]||[])){const {i,...x}=h;mine.pending[i]={d:'9999-12-31',...x}}mine.keep()},
+  queueAll(){for(const k of localKeys())if(/^log:\d+-\d+-\d+$/.test(k)){const [y,m,d]=k.slice(4).split('-').map(Number),o=Math.round((new Date(y,m-1,d,12)-dayDate(0))/864e5);for(const e of rawDay(o,0)){const {i,...x}=e;mine.pending[i]={d:iso(dayDate(o)),...x}}}for(const h of (store.get('habits',{})[0]||[])){const {i,...x}=h;mine.pending[i]={d:'9999-12-31',...x}}for(const h of (store.get('away',{})[0]||[])){const {i,...x}=h;mine.pending[i]={d:'9999-12-30',...x}}mine.keep()},
   start(){mine.on=1;store.raw('sync:mine',1);mine.queueAll();mine.connect()},
   async stop(){mine.off?.();mine.off=null;mine.on=0;store.raw('sync:mine',0);mine.pending={};mine.keep();store.raw('sync:asked',1);
     try{const s=await mine.db.collection('data/users/'+mine.uid).get();for(const d of s.docs)await mine.db.doc('data/users/'+mine.uid+'/'+d.id).delete();toast('Private copy deleted. This phone still has it.')}catch(e){toast('Turned off, but the copy couldn’t be deleted. Try again online.');mine.on=1;store.raw('sync:mine',1);mine.live=false;render()}},
@@ -1055,7 +1082,9 @@ const mine={on:HOME&&store.get('sync:mine',0),pending:store.get('sync:minep',{})
     mine.flush()},
   take(docs,cut){const by={},H={};
     for(const q of docs){const x=q.data();if(x?.d==='9999-12-31'&&!mine.pending[q.id]&&/^h\w{1,40}$/.test(q.id))H[q.id]=x}for(const [id,x] of Object.entries(mine.pending))if(x!=='DEL'&&x.d==='9999-12-31')H[id]=x;
-    const hs=Object.entries(H).sort((a,b)=>a[0]<b[0]?-1:1).map(([i,x])=>({...tidyE({...x,i}),days:x.days==='wk'?'wk':'all',from:String(x.from).slice(0,10),...(x.till?{till:String(x.till).slice(0,10)}:{})})),ha=store.get('habits',{});let hc=JSON.stringify(ha[0]||[])!==JSON.stringify(hs);if(hc){ha[0]=hs;store.raw('habits',ha)}
+    const hs=Object.entries(H).sort((a,b)=>a[0]<b[0]?-1:1).map(([i,x])=>({...tidyE({...x,i}),days:/^([0-6]{1,7}|wk)$/.test(x.days)?x.days:'all',...(x.w==='away'?{w:'away'}:{}),from:String(x.from).slice(0,10),...(x.till?{till:String(x.till).slice(0,10)}:{})})),ha=store.get('habits',{});let hc=JSON.stringify(ha[0]||[])!==JSON.stringify(hs);if(hc){ha[0]=hs;store.raw('habits',ha)}
+    const A={};for(const q of docs){const x=q.data();if(x?.d==='9999-12-30'&&!mine.pending[q.id]&&/^[\w-]{1,60}$/.test(q.id))A[q.id]=x}for(const [id,x] of Object.entries(mine.pending))if(x!=='DEL'&&x.d==='9999-12-30')A[id]=x;
+    const ts=Object.entries(A).sort((a,b)=>a[0]<b[0]?-1:1).filter(([,x])=>isDay(x.from)&&isDay(x.till)).map(([i,x])=>({i,from:x.from,till:x.till})),aw=store.get('away',{});if(JSON.stringify(aw[0]||[])!==JSON.stringify(ts)){aw[0]=ts;store.raw('away',aw);hc=true}
     for(const q of docs){const x=q.data();if(!/^\d{4}-\d\d-\d\d$/.test(x?.d)||mine.pending[q.id])continue;(by[x.d]??=[]).push(tidyE({...x,i:q.id}))}
     for(const [id,x] of Object.entries(mine.pending))if(x!=='DEL')(by[x.d]??=[]).push(tidyE({...x,i:id}));
     let ch=hc;for(let o=cut;o<=1;o++){const l=(by[iso(dayDate(o))]||[]).sort((a,b)=>a.at-b.at||(a.i<b.i?-1:1)),was=rawDay(o,0).sort((a,b)=>a.at-b.at||(a.i<b.i?-1:1));if(JSON.stringify(l)!==JSON.stringify(was)){putDay(o,l,0);ch=true}}
@@ -1356,7 +1385,7 @@ function restore(text){
   let b;try{b=JSON.parse(text)}catch(e){return 'That isn’t a complete Olla backup. Copy it again, including the first and last brackets.'}
   const isObj=x=>x&&typeof x==='object'&&!Array.isArray(x);
   if(b?.app!=='olla'||!isObj(b.data))return 'That isn’t an Olla backup.';
-  const ok={habits:isObj,prefs:isObj,marks:isObj,own:Array.isArray,family:Array.isArray},good=Object.entries(b.data).filter(([k,v])=>ok[k]?.(v)||(/^w:\d{4}-\d{1,2}-\d{1,2}$/.test(k)&&isObj(v)&&isObj(v.m))||(/^log:[\d-]+$/.test(k)&&isObj(v)));
+  const ok={habits:isObj,away:isObj,prefs:isObj,marks:isObj,own:Array.isArray,family:Array.isArray},good=Object.entries(b.data).filter(([k,v])=>ok[k]?.(v)||(/^w:\d{4}-\d{1,2}-\d{1,2}$/.test(k)&&isObj(v)&&isObj(v.m))||(/^log:[\d-]+$/.test(k)&&isObj(v)));
   if(!good.length)return 'That backup is empty.';
   for(const [k,v] of good){if(k==='prefs'){v.setup=1;v.diet=(Array.isArray(v.diet)?v.diet:[]).filter(d=>DIETS[d]);v.cuis=Array.isArray(v.cuis)?v.cuis:[];v.fixed=isObj(v.fixed)?v.fixed:{};store.set(k,{...prefs,...v})}
     else if(k==='marks'){const m={...marks};for(const [i,x] of Object.entries(v))if(isObj(x)){const {photo,...rest}=x;m[i]={...m[i],...rest}}store.set(k,m)}
