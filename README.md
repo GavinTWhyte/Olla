@@ -2,6 +2,8 @@
 
 One dish fills the screen. Swipe for another, tap to cook it. **Find** is a map of your kitchen: tap what you've got and the dishes that use it appear around it. **Plan** fills a week of lunches and dinners and writes the shopping list. Mostly Peruvian, Italian and French, with plenty of beans and lentils.
 
+Along the top is your month: protein goes up, exercise goes down. Tap it for the week and the day. Planned meals and habits count by themselves. The log stays in your own browser.
+
 Site: https://gavintwhyte.github.io/Olla/
 
 ## Your data
