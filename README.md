@@ -1,6 +1,6 @@
 # Olla
 
-**Today** is one day, top to bottom: what you're eating, a tick when you've had it, and your protein so far. The month runs along the top. **Week** plans lunches and dinners and writes the shopping list. **Recipes** has every dish, or start from what's in the fridge. Mostly Peruvian, Italian and French, with plenty of beans and lentils. Anything you log stays in your own browser.
+**Today** is six lines: breakfast, lunch, snack, dinner, exercise and sleep. Tap Log, tap what it was, done. **Meals** plans lunches and dinners and writes the shopping list. **Recipes** has every dish, or start from what's in the fridge. Mostly Peruvian, Italian and French, with plenty of beans and lentils. **Training** looks at your last week and your sleep, suggests a session for the kit you have, and counts you through it. Anything you log stays in your own browser.
 
 Site: https://gavintwhyte.github.io/Olla/
 
@@ -15,6 +15,10 @@ Settings, family targets, notes, favourites, photos and recipes you add are save
 - Swaps for intolerances are a starting point. If it's an allergy, check every label.
 - Supermarket prices were read online in Ireland on 29 December 2026 and will have changed.
 
-The whole site is one file, `index.html`. It also works offline once opened.
+The app is one file, `index.html`, plus dish photos in `photos/`. It also works offline once opened.
+
+Dish photos show a similar dish, not the recipe itself. They come from photographers on Unsplash (Unsplash License) and from public-domain cookbooks (based.cooking, public-domain-recipes). Each is credited on its recipe page.
+
+Training targets are the World Health Organization's weekly minimums for adults. The sessions are general suggestions, not medical advice.
 
 Fonts: Caprasimo and Figtree, both under the SIL Open Font License.
