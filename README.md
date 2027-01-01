@@ -1,6 +1,6 @@
 # Olla
 
-**Today** is six lines: breakfast, lunch, snack, dinner, exercise and sleep. Tap Log, tap what it was, done. **Meals** plans lunches and dinners and writes the shopping list. **Recipes** has every dish, or start from what's in the fridge. Mostly Peruvian, Italian and French, with plenty of beans and lentils. **Training** looks at your last week and your sleep, suggests a session for the kit you have, and counts you through it. Anything you log stays in your own browser.
+**Today** shows one thing: the next meal, already filled in. Tap **I had this**, or swipe for another idea. Anything else goes through **Add**: type it, and it's saved at once, even if Olla has never heard of it. You correct the size afterwards. Your routine counts by itself. **Meals** holds the week's plan, every recipe and the shopping list. Mostly Peruvian, Italian and French, with plenty of beans and lentils. **Training** looks at your last week and your sleep, suggests a session for the kit you have, and counts you through it. Anything you log stays in your own browser.
 
 Site: https://gavintwhyte.github.io/Olla/
 
