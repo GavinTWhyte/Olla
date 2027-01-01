@@ -271,6 +271,17 @@ body[data-screen=play]{background:var(--dish);color:#fff}.player{min-height:calc
 @media(max-width:350px){.ph img,.ph .dot{aspect-ratio:1.5}.idea h2{font-size:22px}.line .fc{min-width:190px}}
 .ate{display:grid;place-items:center;text-align:center}.ph:has(.dot) .dot{aspect-ratio:2.1}.nx{margin:0 0 18px}.nx b{font:400 19px/1.15 Capra,serif}.nx .ic{width:22px;height:22px;flex:none}.fu+.now_ .ph img{aspect-ratio:1.6}
 @media(min-width:620px){.now_{margin:0}.shelf{padding:0;scroll-padding:0}.ate{width:100%;margin-left:0}}
+
+/* one header below every tab, one bar always there */
+.sub{position:sticky;top:0;z-index:4;display:flex;align-items:center;gap:10px;margin:calc(-14px - env(safe-area-inset-top,0px)) -16px 0;padding:calc(env(safe-area-inset-top,0px) + 10px) 16px 8px;background:color-mix(in oklab,var(--bg) 94%,transparent)}.subt{font-size:34px;margin:6px 0 16px;padding:0}
+.bk{display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:0 18px 0 14px;border-radius:99px;background:var(--soft);color:var(--ink);font-weight:700;font-size:16px}.bk span{font-size:24px;line-height:1;margin-top:-3px}
+.recipe .top .bk{position:sticky;top:calc(env(safe-area-inset-top,0px) + 10px);z-index:4;background:rgb(0 0 0/.42);color:#fff}
+.recipe:not(.cooking){padding-bottom:70px}.cookbar{position:fixed;z-index:5;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 88px);width:min(420px,calc(100vw - 20px));display:flex;gap:8px}.cookbar button{flex:1;min-height:56px;border-radius:99px;box-shadow:0 6px 20px rgb(0 0 0/.25);margin:0;font-weight:700}.cookbar .primary{flex:1.35}
+.dock.nav{width:min(420px,calc(100vw - 20px));align-items:center}.dock.nav .plus{flex:0 0 58px;width:58px;height:58px;min-height:58px;border-radius:50%;padding:0;margin:0 3px;display:grid;place-items:center}.dock.nav .plus .ic{width:28px;height:28px}
+.steps3{list-style:none;counter-reset:q;margin:14px 0;padding:0}.steps3 li{counter-increment:q;position:relative;padding:0 0 20px 46px}.steps3 li::before{content:counter(q);position:absolute;left:0;top:0;width:32px;height:32px;border-radius:50%;background:var(--acc);color:var(--acc-ink);display:grid;place-items:center;font-weight:800}.steps3 b{display:block;font-size:18px;line-height:32px}.steps3 span{display:block;color:var(--mute);margin-bottom:8px}.steps3 textarea{width:100%}
+.dr{background:var(--card);border-radius:28px;padding:20px;margin-bottom:16px}.dr h2{font-size:26px;line-height:1.1;margin:0}.plain{margin:6px 0 14px;padding-left:22px}.plain li{padding:3px 0}
+.recipe .top .bk{position:fixed;left:max(16px,calc(50vw - 300px));top:calc(env(safe-area-inset-top,0px) + 12px)}.cooking .top{padding-top:calc(env(safe-area-inset-top,0px) + 90px)!important}
+.sayrow button{white-space:nowrap}#adagain{margin-top:18px}#adagain .sayrow{margin-top:6px}
 </style></head><body>
 <main id="view"></main>
 <div id="toast" role="status" hidden></div><div id="timers"></div>
@@ -840,7 +851,7 @@ document.addEventListener('click',e=>{
   else if(act==='f_rm'){if(!t.dataset.sure){t.dataset.sure=1;t.textContent='Tap again to remove';return}dropPerson(+v);family.splice(+v,1);saveFam();render()}
   else if(act==='f_who'){prefs.who=+v;store.set('prefs',prefs);render()}
   else if(act==='f_tonight'){const o=off;off=0;place(nowDay()+'d',id);off=o}
-  else if(act==='f_ate'){const r=byId[cur];addEntry(0,{id:r.id,n:r.n,k:r.k,p:r.p});t.textContent='Added to today';t.disabled=true}
+  else if(act==='f_ate'){const r=byId[cur];tab='tonight';dayAt=0;fromLog=false;put(0,[{id:r.id,n:r.n,k:r.k,p:r.p}]);return}
 });
 /* taking someone off the list takes their log with them; everyone after them moves up */
 function dropPerson(i){for(const k of localKeys())if(/^log:/.test(k)||k==='habits'||k==='away'){const a=store.get(k,{}),o={};if(i===0&&mine.on)for(const e of a[0]||[])if(e.i)mine.queue('',{i:e.i},true);for(const j in a)if(+j!==i)o[+j>i?+j-1:j]=a[j];store.raw(k,o)}if(i===0&&mine.on)mine.queueAll();if(prefs.who>=i)prefs.who=Math.max(0,(+prefs.who||0)-1);store.set('prefs',prefs)}
@@ -1184,7 +1195,7 @@ let logN=14;
 function viewLog(){
   const t=target(),all=[];for(let o=0;o>-logN;o--)all.push([o,dayOf(o)]);while(all.length>1&&!all.at(-1)[1].l.length&&!all.at(-1)[1].away)all.pop();const more_=all.length===logN;
   const wk=all.slice(1,8).filter(([,d])=>d.p&&!d.away),avg=wk.length?Math.round(wk.reduce((a,[,d])=>a+d.p,0)/wk.length):0,mv=all.slice(1,8).reduce((a,[,d])=>a+d.min,0);
-  return `<header class="split back_"><button class="round" data-tab="tonight" aria-label="Back to today">‹</button><h1>Every day</h1></header>
+  return `${subHead('Today','Every day')}
   <div class="facts"><div><b>${avg} g</b><small>protein a day</small></div><div><b>${mv}</b><small>min training</small></div>${t?`<div><b>${wk.filter(([,d])=>d.p>=t.p-8).length} of ${wk.length}</b><small>days on target</small></div>`:`<div><b>${wk.length}</b><small>days counted</small></div>`}</div><p class="mute center">The 7 days up to yesterday</p>
   <div class="days">${all.map(([o,d])=>`<button data-act="l_day" data-v="${o}"><span><b>${dayName(o).length<10&&o>-2?dayName(o):dayDate(o).toLocaleDateString('en-IE',{weekday:'short',day:'numeric',month:'short'})}</b><em>${d.away?'Away':d.min?d.min+' min training':d.p?'No training':'Nothing counted'}</em></span><i aria-hidden="true"><s style="width:${t?Math.min(100,d.p/t.p*100):Math.min(100,d.p/1.5)}%"></s></i><strong>${d.p} g</strong></button>`).join('')}</div>
   ${more_?'<button class="big wide" data-act="t_older">Show older days</button>':''}`;
@@ -1211,7 +1222,7 @@ IC.cam='<path d="M4 8h3l1.500-2.500h7L17 8h3v11H4z"/><circle cx="12" cy="13" r="
 function sheetHtml(){
   if(!sheet)return '';let h='',b='';const o=sheet.o??dayAt;
   if(sheet.t==='add'){h=o?dayTitle(o)+': what did you have?':'What did you have?';b=addSheet()}
-  else if(sheet.t==='new'){h='Add a dish';b=newBusy?'<div class="working"><span class="dot">'+ic('cook')+'</span><p role="status">Working out the recipe…</p></div>':`${sayMsg?`<p role="status">${esc(sayMsg)}</p>`:''}${sampler?`<label class="filebtn big wide primary_">${ic('cam')} Take or choose a photo<input type="file" accept="image/*" data-new="book" class="sr"></label><p class="mute center">Claude works out the recipe. You can correct it after.</p><form id="newf"><div class="sayrow"><input type="text" id="newn" placeholder="Or just its name: my lentil stew" aria-label="Name of the dish" maxlength="80"><button class="primary">Add</button></div></form>`:''}<button class="big wide" data-act="y_add">Type the whole recipe</button>`}
+  else if(sheet.t==='new'){h='New recipe';b=newBusy?'<div class="working"><span class="dot">'+ic('cook')+'</span><p role="status">Working out the recipe…</p></div>':`${sayMsg?`<p role="status">${esc(sayMsg)}</p>`:''}${sampler?`<label class="filebtn big wide primary_">${ic('cam')} Take or choose a photo<input type="file" accept="image/*" data-new="book" class="sr"></label><p class="mute center">Claude works out the recipe. You can correct it after.</p><form id="newf"><div class="sayrow"><input type="text" id="newn" placeholder="Or just its name: my lentil stew" aria-label="Name of the dish" maxlength="80"><button class="primary">Add</button></div></form>`:''}<button class="big wide" data-act="y_add">Type the whole recipe</button>`}
   else if(sheet.t==='swap'){const l=options(o,sheet.s),n=5,k=l.length>n?(more*n)%l.length:0,show=[...l.slice(k),...l.slice(0,k)].slice(0,n),cur_=planOn(o,sheet.s);h=`${cur_?'Change':'Choose'} ${mealName(sheet.s)}`;
     b=`<p class="mute">${dayTitle(o)}${cur_?`, instead of ${esc(byId[cur_.id].n)}`:''}</p><div class="pills scroll" id="smoods">${Object.keys(MOODS).map(x=>`<button data-act="t_mood" data-v="${x}" aria-pressed="${x===sheetMood}">${x}</button>`).join('')}</div>
     <div class="opts_">${show.map(r=>`<button class="rb" data-act="t_pick" data-id="${r.id}">${img(r)}<span><b>${esc(r.n)}</b><small>${r.t} min · ${r.p} g protein${r.c?' · '+r.c:''}</small></span></button>`).join('')||'<p class="mute">Nothing fits. Try another kind.</p>'}</div>
@@ -1246,12 +1257,13 @@ function noticed(){
   return h?`<div class="nudge"><b>${esc(short_(h.n))} on ${DAYS[w]}s?</b><p>You’ve skipped it three ${DAYS[w]}s in a row. Stop counting it on ${DAYS[w]}s?</p><div class="actions"><button class="primary" data-act="t_learn" data-v="${h.i}">Yes, stop</button><button data-act="t_keep" data-v="${h.i}">Keep it</button></div></div>`:'';
 }
 function openSheet(s){sheet=s;more=0;sheetMood='Anything';sayMsg='';sayText='';const y=scrollY;render();scrollTo(0,y);$('.sheet .round')?.focus({preventScroll:true})}
-function closeSheet(){sheet=null;const y=scrollY;render();scrollTo(0,y)}
+let addRet=null;
+function closeSheet(){const r=sheet?.t==='add'&&addRet;sheet=null;addRet=null;const y=r?r.y:scrollY;if(r)tab=r.tab;render();scrollTo(0,y)}
 document.addEventListener('click',e=>{
   if(e.target.id==='scrim'){closeSheet();return}
   const t=e.target.closest('[data-act^=t_]');if(!t)return;const {act,v,id}=t.dataset,y=scrollY;
   if(act==='t_close'){closeSheet();return}
-  if(act==='t_add'){openSheet({t:'new'});return}
+  if(act==='t_add'){if(tab!=='book'){tab='book';addRet=null}openSheet({t:'new'});return}
   if(act==='t_off'){const o=dayAt,was=rawDay(o),e=dayOf(o).l.find(x=>x.i===v);if(e)e.plan?setSkip(o,e.plan,true):rmEntry(o,e.i);sheet=null;render();logged_(o,was,'Taken off: '+short_(e?.n||''));return}
   if(act==='t_quick'){const was=rawDay(0);addEntry(0,{n:t.dataset.n,p:+v,k:+t.dataset.k,est:1});render();scrollTo(0,y);logged_(0,was,'Logged: '+t.dataset.n);return}
   if(act==='t_older'){logN+=30;render();scrollTo(0,y);return}
@@ -1275,7 +1287,7 @@ let sect='';
 const fold=(id,l,sub,body)=>`<details class="sect" id="s-${id}" ${sect===id?'open':''}><summary><span><b>${l}</b><small>${sub}</small></span></summary><div class="sbody">${body}</div></details>`;
 function viewYou(){
   const hidden=RECIPES.filter(r=>mark(r.id).hide),t=target(),t0=iso(dayDate(0)),n=habits().filter(h=>!h.till||h.till>t0).length,tr=trips().filter(x=>x.till>=t0),outs=[...(prefs.diet||[]).map(d=>({nuts:'nuts',egg:'eggs'})[d]||d),...avoided()];
-  return `<header class="split"><h1>You</h1><button class="round" data-tab="tonight" aria-label="Close">×</button></header>
+  return `${subHead(WHERE[youFrom],'You')}
   ${!HOME&&ios()?'<p class="tip"><b>On an iPhone:</b> tap Share, then Add to Home Screen, and use Olla from that icon. Safari can clear saved data for sites you don’t open for a while.</p>':''}
   ${fold('rout','My routine',n?n+' thing'+(n>1?'s':'')+' counted for you':'Things you have most days',habBox())}
   ${fold('trip','Trips',tr.length?'Next: '+niceDay(tr.sort((a,b)=>a.from<b.from?-1:1)[0].from):'Pause everything while you’re away',tripBox())}
@@ -1298,18 +1310,18 @@ function viewWeek(){
     return r?`<div class="rw"><button class="rb" data-act="open" data-id="${r.id}">${img(r)}<span><small>${sl==='d'?'Dinner':'Lunch'}${v.left?', leftovers':', '+r.t+' min'}</small><b>${esc(r.n)}</b></span></button>${o>=0?`<button class="chg" data-act="t_swap" data-v="${sl}" data-o="${o}" aria-label="Change ${esc(r.n)}">Change</button>`:''}</div>`
     :o>=0?`<button class="empty_" data-act="t_swap" data-v="${sl}" data-o="${o}">${ic('add')} Choose ${mealName(sl)}</button>`:''};
   const day=i=>{const o=base+i,aw=isAway(o);return `<section class="day${o===0?' now':''}"><h2>${o===0?'Today':o===1?'Tomorrow':DAYS[i]}${aw?' <small class="awayt">Away</small>':''}</h2>${aw?'<p class="mute">No meals needed.</p>':row(i,'l')+row(i,'d')}</section>`};
-  return `${mealSeg('week')}<header class="split"><h1>${off===0?'This week':off===1?'Next week':off===-1?'Last week':fmt(monday(off))}</h1><span class="hbtns"><button class="round" data-act="off" data-v="-1" aria-label="Previous week">‹</button><button class="round" data-act="off" data-v="1" aria-label="Next week">›</button></span></header>${syncAlert()}${shareCard()}
-  ${s.filled?'':`<button class="line2 fill" data-act="gen"><span><b>Plan this week</b><small>Every lunch and dinner, and the shopping list</small></span>${ic('next')}</button>`}
+  return `<header class="split"><h1>${off===0?'This week':off===1?'Next week':off===-1?'Last week':fmt(monday(off))}</h1><span class="hbtns"><button class="round" data-act="off" data-v="-1" aria-label="Previous week">‹</button><button class="round" data-act="off" data-v="1" aria-label="Next week">›</button></span></header>${syncAlert()}${shareCard()}
+  ${s.filled?`<button class="line2" data-act="t_shop"><span><b>Shopping list</b><small>${leftN?leftN+' things to buy':'All done'}</small></span>${ic('cart')}</button>`:`<button class="line2 fill" data-act="gen"><span><b>Plan this week</b><small>Every lunch and dinner, and the shopping list</small></span>${ic('next')}</button>`}
   ${Object.values(w.m).some(v=>!allowed(byId[v.id]))?'<p class="tip">Some meals don’t fit what you leave out. Tap “Plan it again” below.</p>':''}`
   +(past&&past<7&&s.filled?`<details class="opts" id="d-past"><summary>Earlier this week</summary>${[...Array(past).keys()].map(day).join('')}</details>`:'')+(s.filled?[0,1,2,3,4,5,6]:[]).slice(past<7&&s.filled?past:0).map(day).join('')
   +(s.filled&&off>=0?`<button class="big wide" data-act="gen">Plan it again</button><p class="mute center">Meals you chose yourself stay put.</p><button class="linkb center_" data-act="copyWeek">Copy the week as text</button>`:'')+sheetHtml();
 }
-const shopHead=()=>`${mealSeg('shop')}<header class="split"><h1>Shopping list</h1></header><p class="mute">${off===0?'For this week':off===1?'For next week':'Week of '+fmt(monday(off))}${trips().length&&[0,1,2,3,4,5,6].some(i=>isAway(off*7-nowDay()+i))?', leaving out the days you’re away':''}.</p>`;
+const shopHead=()=>`${subHead('Plan','Shopping list')}<p class="mute">${off===0?'For this week':off===1?'For next week':'Week of '+fmt(monday(off))}${trips().length&&[0,1,2,3,4,5,6].some(i=>isAway(off*7-nowDay()+i))?', leaving out the days you’re away':''}.</p>`;
 /* ---- Recipes ---- */
-const viewBook=()=>`${mealSeg('book')}<header class="split"><h1>Recipes</h1><button class="pillb" data-act="t_add">+ Add</button></header><input type="search" id="q" placeholder="Search a dish or an ingredient" value="${esc(query)}" aria-label="Search recipes">
+const viewBook=()=>`<header class="split"><h1>Recipes</h1><button class="pillb" data-act="t_add">New recipe</button></header><input type="search" id="q" placeholder="Search a dish or an ingredient" value="${esc(query)}" aria-label="Search recipes">
   <button class="line2 fill" data-act="t_map"><span><b>What have you got?</b><small>Start from what’s in the fridge</small></span>${ic('next')}</button>
   <div class="pills scroll" id="cats">${Object.keys(FILTERS).map(f=>`<button data-act="filter" data-v="${f}" aria-pressed="${f===filter}">${f}</button>`).join('')}</div><div id="cards">${cards()}</div>${sheet?.t==="new"?sheetHtml():""}`;
-const viewMap=()=>`<header class="split back_"><button class="round" data-tab="book" aria-label="Back to recipes">‹</button><h1>What have you got?</h1></header><div id="kmap">${mapArea()}</div>
+const viewMap=()=>`${subHead('Recipes','Cook from the fridge')}<div id="kmap">${mapArea()}</div>
   <form id="have" class="row"><input type="text" id="haveq" placeholder="Leftover cambozola, half a leek…" aria-label="Type an ingredient you have" autocomplete="off" enterkeyhint="done"><button class="primary">Add</button></form>${fridgeCard()}`;
 /* ---- Today. One thing at a time, already filled in. One tap saves it; correct it after. ---- */
 let shelf=[],shelfI=0,last=null,rows=[],addQ='';const passed=new Set();
@@ -1362,7 +1374,7 @@ function put(o,l,s,x={}){
   for(const e of l){const slot=s||(e.mv?'x':e.at!=null?inSlot(e):o===0?inSlot({at:nowMin()}):'l');
     if(slot==='b'&&!e.mv&&filled(e)){const big=d.l.filter(q=>q.habit&&!q.mv&&inSlot(q)==='b'&&filled(q)&&q.n!==e.n).sort((a,b)=>b.k-a.k)[0];if(big&&!d.off_.some(q=>inSlot(q)==='b'))setSkip(o,big.plan,true)}
     const a=addEntry(o,{...e,at:e.at??(o===0?nowMin():AT[slot])});first??=a}
-  last={o,id:first?.i,was,t:Date.now(),n:l.length,x0:first?.x||1,...x};shelfI=0;sheet=null;render();scrollTo(0,0);return first;
+  addRet=null;last={o,id:first?.i,was,t:Date.now(),n:l.length,x0:first?.x||1,...x};shelfI=0;sheet=null;render();scrollTo(0,0);return first;
 }
 /* ---- adding: always one tap away, and it never makes you wait ---- */
 function addRows(){
@@ -1373,8 +1385,8 @@ function addRows(){
   if(!p&&q.length>1)out.push({neu:q});return out;
 }
 const addList=()=>{rows=addRows();return `${addQ.trim()?'':'<p class="mute">Or tap one of these</p>'}<div class="arows">${rows.map((r,i)=>{if(r.neu)return `<button class="ar neu" data-act="n_row" data-v="${i}"><span class="dot">${ic('add')}</span><span><b>Add “${esc(r.neu)}”</b><small>${sampler?'Claude works out the protein after':'You set the protein after'}</small></span></button>`;const e=r.l[0];return `<button class="ar" data-act="n_row" data-v="${i}">${thumb(e,e.mv?'move':'out')}<span><b>${esc(r.l.map(e=>e.n).join(', '))}</b><small>${r.l.every(e=>e.mv)?r.l.reduce((a,e)=>a+e.min,0)+' min':sumP(r.l.filter(e=>!e.mv))+' g protein'}</small></span></button>`}).join('')}</div>`};
-function addSheet(){return `<form id="addf"><input type="text" id="addt" value="${esc(addQ)}" placeholder="Chaufa, 2 eggs, 20 min walk" aria-label="What did you have or do?" autocomplete="off" autocapitalize="none" enterkeyhint="done" maxlength="120">${sampler?`<label class="camb" aria-label="Take or choose a photo">${ic('cam')}<input type="file" accept="image/*" data-new="add" class="sr"></label>`:''}</form><div id="addl">${addList()}</div>`}
-function openAdd(){if(tab!=='tonight'){tab='tonight';dayAt=0;fromLog=false}addQ='';sayMsg='';sheet={t:'add'};const y=scrollY;render();scrollTo(0,y);$('#addt')?.focus({preventScroll:true})}
+function addSheet(){return `<form id="addf"><input type="text" id="addt" value="${esc(addQ)}" placeholder="Chaufa, 2 eggs, 20 min walk" aria-label="What did you have or do?" autocomplete="off" autocapitalize="none" enterkeyhint="done" maxlength="120">${sampler?`<label class="camb" aria-label="Take or choose a photo">${ic('cam')}<input type="file" accept="image/*" data-new="add" class="sr"></label>`:''}</form><div id="addl">${addList()}</div><button class="linkb center_" data-act="t_add">Write up a new recipe instead</button>`}
+function openAdd(){addRet=tab==='tonight'?null:{tab,y:scrollY};if(addRet){tab='tonight';dayAt=0;fromLog=false}addQ='';sayMsg='';sheet={t:'add'};const y=scrollY;render();scrollTo(0,y);$('#addt')?.focus({preventScroll:true})}
 /* something Olla doesn't know: saved at once with a rough figure, then improved if Claude is here */
 async function addNew(text,file){
   const o=dayAt,at=o===0?nowMin():780,s=inSlot({at}),[p,k]=GUESS[s]||GUESS.s,n=text?text.replace(/^./,c=>c.toUpperCase()).slice(0,80):'Meal from a photo';
@@ -1406,14 +1418,13 @@ function sofar(d,o){
 const sleepAsk=d=>!d.sleep&&nowMin()>=300&&nowMin()<780&&rawDay(0).every(e=>!e.sl)?`<section class="ask"><b>How did you sleep?</b><div class="fc">${[[1,'Badly'],[2,'Broken'],[3,'Well']].map(([v,l])=>`<button data-act="n_sl" data-v="${v}">${l}</button>`).join('')}</div></section>`:'';
 function viewTonight(){
   const o=dayAt,d=dayOf(o),t=target(),u=o===0?nextUp(d):null,s=u?.now?u.s:null,who_=family.length>1?`<div class="pills">${family.map((f,j)=>`<button data-act="f_who" data-v="${j}" aria-pressed="${j===who()}">${esc(f.name||'Person '+(j+1))}</button>`).join('')}</div>`:'';
-  if(o)return `<header class="split back_"><button class="round" data-act="n_days" aria-label="Back to every day">‹</button><h1>${dayTitle(o)}</h1></header>${who_}${bar(d,t)}${followUp()}${sofar(d,o)}${sheetHtml()}`;
+  if(o)return `${subHead(fromLog?'Every day':'Today',dayTitle(o))}${who_}${bar(d,t)}${followUp()}${sofar(d,o)}${sheetHtml()}`;
   const tm=planOn(1,'d');
   return `<header class="split"><div><p class="date">${dayDate(0).toLocaleDateString('en-IE',{weekday:'long',day:'numeric',month:'long'})}</p><h1>${s?rowName(s):u?(d.l.some(e=>!e.soon)?'Up to date':'Today'):'Day done'}</h1></div>${youBtn()}</header>${who_}${bar(d,t)}${syncAlert()}${shareCard()}${followUp()}
   ${s?hero(s,d,t):u?nextCard(u.s,d,t):`<section class="fin"><p>${t&&d.p?d.p>=t.p-8?'You got your protein.':`${t.p-d.p} g short, which is fine for one day.`:'Nothing left to log.'}${tm&&!isAway(1)?` Tomorrow’s dinner is ${esc(byId[tm.id].n)}.`:''}</p></section>`}
   ${!prefs.setup?`<button class="line2" data-act="y_setup"><span><b>Make it yours</b><small>Three taps, and it plans your week</small></span>${ic('next')}</button>`:''}
   ${sleepAsk(d)}${coachCard()}${tip(d,t)}${sofar(d,0)}${noticed()}${sheetHtml()}`;
 }
-const mealSeg=a=>`<div class="seg3" role="group" aria-label="Meals">${[['week','Plan'],['book','Recipes'],['shop','Shopping']].map(([k,l])=>`<button data-tab="${k}" ${k===a?'aria-current="page"':''}>${l}</button>`).join('')}</div>`;
 document.addEventListener('click',e=>{const t=e.target.closest('[data-act^=n_]');if(!t)return;const {act,v}=t.dataset,y=scrollY,L=()=>rawDay(last.o).find(x=>x.i===last.id);
   if(act==='n_add'){openAdd();return}
   if(act==='n_eat'){const x=shelf[shelfI];if(!x)return;if(x.hab){const was=rawDay(0);for(const h of x.hab)setSkip(0,h,false);const l=dayOf(0).l.filter(q=>x.hab.includes(q.plan)).map(({i,plan,habit,soon,at,...q})=>q);put(0,l,v,{was})}else put(0,[{...x.e}],v,{});return}
@@ -1481,7 +1492,7 @@ function viewRecipe(){
   const extra=loose.map(([nm,g])=>`<span class="chip"><b>${amount(nm,g*n/3)}</b> ${esc(low(nm))}</span>`).join('');
   const steps=method.map((s,k)=>{const m=mins(s);return `<li class="${cooking?(k===at?'on':k<at?'past':''):''}" data-act="step" data-v="${k}"><span class="num">${k+1}</span><div><p>${esc(s)}</p><div class="chiprow">${chips(s,a,n)}${k===lk?extra:''}</div>${m?`<button class="timer" data-act="timer" data-v="${m}" data-k="${k}">⏱ Start ${m} min</button>`:''}</div></li>`}).join('');
   return `<article class="recipe${cooking?' cooking':''}">
-  <div class="top"><button class="round back" data-act="back" aria-label="Back">‹</button><button class="round favb" data-act="y_fav" aria-pressed="${!!mk.fav}" aria-label="Favourite">${mk.fav?'♥':'♡'}</button><h1>${esc(r.n)}</h1><p class="meta">${r.own?'Your recipe':mk.made?'Made '+mk.made+(mk.made>1?' times':' time'):r.src==='tested'?'Tested':'To try'}${r.c?' · '+r.c:''}</p><div class="plate" data-plate="${r.id}"></div></div>${shotOf(r)&&!photoOf(r)&&!cooking?`<p class="credit">Photo of a similar dish. ${esc(SHOTS[r.id])}</p>`:''}
+  <div class="top">${bk(cooking?'Recipe':WHERE[back]||'Back')}<button class="round favb" data-act="y_fav" aria-pressed="${!!mk.fav}" aria-label="Favourite">${mk.fav?'♥':'♡'}</button><h1>${esc(r.n)}</h1><p class="meta">${r.own?'Your recipe':mk.made?'Made '+mk.made+(mk.made>1?' times':' time'):r.src==='tested'?'Tested':'To try'}${r.c?' · '+r.c:''}</p><div class="plate" data-plate="${r.id}"></div></div>${shotOf(r)&&!photoOf(r)&&!cooking?`<p class="credit">Photo of a similar dish. ${esc(SHOTS[r.id])}</p>`:''}
   ${done===r.id&&!cooking?`<div class="nudge"><b>Enjoy it</b><p>${canPhoto()&&!photoOf(r)?'Snap the plate and your photo becomes the picture for this dish.':'Leave yourself a note for next time, further down.'}</p>${photoOf(r)?'':photoBtn(r,'primary big','Take a photo')}${logged?`<p>Added to today: ${Math.round(logged.p*logged.x)} g protein. <button class="linkb" data-act="l_unlog" data-v="${logged.i}">I didn’t eat it</button></p>`:''}</div>`:''}
   <div class="facts"><div><b>${r.t}</b><small>minutes</small></div><div><b>${r.p} g</b><small>protein</small></div><div><b>${r.k}</b><small>kcal</small></div></div>${r.rough?'<p class="mute">Some ingredients aren’t in the nutrition table, so these figures are low.</p>':''}
   ${mk.note?`<p class="swaps"><b>Your note:</b> ${esc(mk.note)}</p>`:''}
@@ -1493,14 +1504,14 @@ function viewRecipe(){
   ${boost(r)?`<p class="boost">For more protein, add per portion: ${esc(boostText(boost(r)))}.</p>`:''}
   ${photoMsg?`<p role="status">${esc(photoMsg)}</p>`:''}<div class="addto"><select id="day" aria-label="Day">${DAYS.map((d,i)=>`<option value="${i}" ${i===nowDay()?'selected':''}>${d}</option>`).join('')}</select><select id="sl" aria-label="Meal"><option value="l">Lunch</option><option value="d" selected>Dinner</option></select><button data-act="place">Add to week</button><button data-act="y_every">Every week</button></div>
   <label class="field addto">Your note<textarea id="mynote" rows="2" placeholder="What you’d change next time">${esc(mk.note||'')}</textarea></label>
-  <div class="addto">${`<button data-act="f_ate">I ate a portion${family.length>1?' ('+esc(family[who()].name||'Person '+(who()+1))+')':''}</button>`}${r.own?'<button data-act="y_edit">Edit recipe</button>':''}${photoBtn(r)}${photoOf(r)&&canPhoto()?'<button data-act="y_nophoto">Remove photo</button>':''}<button data-act="y_hide">${mk.hide?'Show this dish again':'Hide this dish'}</button></div>
-  </article>`;
+  <div class="addto">${r.own?'<button data-act="y_edit">Edit recipe</button>':''}${photoBtn(r)}${photoOf(r)&&canPhoto()?'<button data-act="y_nophoto">Remove photo</button>':''}<button data-act="y_hide">${mk.hide?'Show this dish again':'Hide this dish'}</button></div>
+  ${cooking?'':`<div class="cookbar"><button class="big primary" data-act="start">Start cooking</button><button class="big" data-act="f_ate">I had this</button></div>`}</article>`;
 }
 function dock(){
   const el=$('#dock');el.hidden=['welcome','edit','adapt','play'].includes(tab);
-  if(tab!=='recipe'){el.className='dock nav';const g={shop:'week',map:'week',book:'week',log:'tonight',you:'tonight'}[tab]||tab;el.innerHTML=[['tonight','Today','today'],['week','Meals','plan'],['move','Training','move']].map(([t,l,i])=>`<button data-tab="${t}" ${t===g?'aria-current="page"':''}>${ic(i)}<span>${l}</span></button>`).join('')+`<button class="plus" data-act="n_add">${ic('add')}<span>Add</span></button>`;return}
-  el.className='dock';const last=at>=byId[cur].steps.length-1;
-  el.innerHTML=cooking?`<button class="big" data-act="prev" ${at?'':'disabled'}>Back</button><button class="big primary grow" data-act="${last?'finish':'next'}">${last?'Finished':'Next step'}</button>`:`<button class="big primary grow" data-act="start">Start cooking</button>`;
+  if(cooking){el.className='dock';const last=at>=byId[cur].steps.length-1;el.innerHTML=`<button class="big" data-act="prev" ${at?'':'disabled'}>Back</button><button class="big primary grow" data-act="${last?'finish':'next'}">${last?'Finished':'Next step'}</button>`;return}
+  const g=TABOF[tab==='recipe'?back:tab==='you'?youFrom:tab]||'tonight',b=([t,l,i])=>`<button data-tab="${t}" ${t===g?'aria-current="page"':''}>${ic(i)}<span>${l}</span></button>`;
+  el.className='dock nav';el.innerHTML=b(['tonight','Today','today'])+b(['week','Plan','plan'])+`<button class="plus" data-act="n_add" aria-label="Add food or exercise">${ic('add')}</button>`+b(['book','Recipes','book'])+b(['move','Training','move']);
 }
 function clock(){
   for(const t of timers)if(t.sure&&Date.now()-t.sure>3000)delete t.sure;
@@ -1528,11 +1539,11 @@ function place(k,id){const u=snap(),w=week();w.m[k]={id,lock:true};dropStale(w,k
 
 document.addEventListener('click',e=>{
   const t=e.target.closest('[data-tab],[data-act]');if(!t)return;
-  if(t.dataset.tab){$('#toast').hidden=true;undo=null;sheet=null;fromLog=false;tab=t.dataset.tab;if(tab==='tonight'){off=0;dayAt=0}if(tab==='you')sect=t.dataset.sec||'';if(tab==='week'&&t.closest('#dock'))off=0;render();scrollTo(0,0);return}
+  if(t.dataset.tab){const from=tab,to=t.dataset.tab;posn[from]=scrollY;if(to==='you')youFrom=TABOF[from==='recipe'?back:from]||'tonight';$('#toast').hidden=true;undo=null;sheet=null;fromLog=false;tab=to;if(tab==='tonight'){off=0;dayAt=0}if(tab==='you')sect=t.dataset.sec||'';if(tab==='week'&&t.closest('#dock'))off=0;render();scrollTo(0,to!==from&&(to==='book'||to==='week')?posn[to]||0:0);return}
   const {act,id,k,v}=t.dataset;
   if(act==='open')open_(id);
   else if(act==='go')open_(id,true);
-  else if(act==='back'){if(cooking)stop();else closeRecipe()}
+  else if(act==='up')goUp();
   else if(act==='undo'){if(undo){undo.fn?undo.fn():store.set(undo.k,JSON.parse(undo.v));undo=null;$('#toast').hidden=true;render()}}
   else if(act==='prices')$('#prices')?.scrollIntoView({behavior:'smooth'});
   else if(act==='span'){shopAll=!!v;render()}
@@ -1574,18 +1585,17 @@ document.addEventListener('change',e=>{
 document.addEventListener('input',e=>{if(e.target.id==='q'){query=e.target.value;$('#cards').innerHTML=cards();lazyPics()}});
 document.addEventListener('submit',e=>{e.preventDefault();const v=$('#extra').value.trim();if(!v)return;const w=week();w.extra??=[];if(!w.extra.includes(v))w.extra.push(v);save(w);render()});
 /* ---- the phone's own back gesture steps back through Olla instead of leaving it ---- */
-let depth=0,level=0,skip=0,popping=false;const posn={};
+try{history.scrollRestoration='manual'}catch(e){}
+let guard=false;const posn={};
 const levelNow=()=>{const ps=['play','log'].includes(tab)?1:0,d=dayAt!==0&&(tab==='tonight'||(back==='tonight'&&['recipe','adapt','edit'].includes(tab)))?(fromLog?2:1):0,m=tab==='map'||tab==='shop'||tab==='you'||(['map','shop','you'].includes(back)&&['recipe','adapt','edit'].includes(tab))?1:0;return ps+d+m+(sheet?1:0)+(tab==='recipe'?(cooking?2:1):tab==='adapt'||tab==='edit'?2:tab==='welcome'?1+ws:0)};
-function syncHistory(){
-  const lv=levelNow();if(lv===level)return;
-  try{
-    if(lv>level){history.pushState({olla:1},'');depth++}
-    else if(!popping){const n=lv===0?depth:Math.min(level-lv,depth);if(n>0){skip++;depth-=n;history.go(-n);setTimeout(()=>skip=0,600)}}
-    else if(lv===0&&depth>0){skip++;const n=depth;depth=0;history.go(-n);setTimeout(()=>skip=0,600)}
-  }catch(e){}
-  level=lv;
-}
-addEventListener('popstate',()=>{if(skip>0){skip--;return}if(!levelNow())return;depth=Math.max(0,depth-1);popping=true;goUp();popping=false});
+/* one spare history entry while there is somewhere to go back to. Olla never moves the history itself, so it can't leave by accident */
+function syncHistory(){if(guard||!(levelNow()||tab!=='tonight'))return;try{history.pushState({olla:1},'');guard=true}catch(e){}}
+addEventListener('popstate',()=>{guard=false;if(levelNow())goUp();else if(tab!=='tonight'){tab='tonight';dayAt=0;render();scrollTo(0,0)}});
+const WHERE={tonight:'Today',week:'Plan',book:'Recipes',move:'Training',shop:'Shopping',map:'Fridge',you:'You',log:'Every day',recipe:'Recipe'};
+const TABOF={tonight:'tonight',log:'tonight',you:'tonight',week:'week',shop:'week',book:'book',map:'book',move:'move'};
+const bk=to=>`<button class="bk" data-act="up"><span aria-hidden="true">‹</span> ${to}</button>`;
+const subHead=(to,h,more='')=>`<header class="sub">${bk(to)}${more}</header><h1 class="subt">${h}</h1>`;
+let youFrom='tonight';
 function closeRecipe(){tab=back;cooking=false;render();scrollTo(0,posn[back]||0)}
 function goUp(){
   if(cooking)stop();
@@ -1593,9 +1603,10 @@ function goUp(){
   else if(tab==='tonight'){dayAt=0;if(fromLog){fromLog=false;tab='log'}render();scrollTo(0,0)}
   else if(tab==='log'){tab='tonight';dayAt=0;render();scrollTo(0,0)}
   else if(tab==='play')endPlay()
-  else if(tab==='map'||tab==='shop'||tab==='you'){tab={map:'book',shop:'week',you:'tonight'}[tab];render();scrollTo(0,0)}
+  else if(tab==='map'||tab==='shop'||tab==='you'){tab={map:'book',shop:'week',you:youFrom}[tab];render();scrollTo(0,0)}
   else if(tab==='recipe')closeRecipe();
   else if(tab==='adapt'){tab='recipe';render();scrollTo(0,0)}
+  else if(tab==='edit'&&draft?.from&&!draft.read){draft.read=true;render();scrollTo(0,0)}
   else if(tab==='edit'){const to=draft?.isNew&&!draft.from?back:cur&&byId[cur]?'recipe':back;draft=null;tab=to==='edit'?'you':to;render()}
   else if(tab==='welcome'){if(ws)ws--;else tab='tonight';render()}
 }
@@ -1646,7 +1657,7 @@ function loadOwn(){
 }
 let draft=null;
 function editOwn(id){const o=own.find(x=>x.id===id);draft=o?{...o}:{id:'own_'+Date.now().toString(36),n:'',t:20,serves:prefs.portions||3,ing:'',steps:'',note:'',c:'',isNew:true};back=tab==='recipe'?back:tab;tab='edit';render();scrollTo(0,0)}
-function viewEdit(){const d=draft;return `<header><h1>${d.isNew?'Add a recipe':'Edit recipe'}</h1></header>${d.from?`<p class="tip">Check the amounts and cooking times before you save. ${clashes(d).length?'<b>Contains something you leave out:</b> '+esc(clashes(d).join(', '))+'.':'The original recipe stays as it is.'}</p>`:d.isNew?`<details class="opts"><summary>Paste a recipe from Claude</summary>${pasteBox()}</details>`:''}<form id="ownr" class="form">
+function viewEdit(){const d=draft;if(d.read)return viewDraft();return `${subHead('Back',d.isNew?'Write a recipe':'Edit recipe')}${d.from?`<p class="tip">Check the amounts and cooking times before you save. ${clashes(d).length?'<b>Contains something you leave out:</b> '+esc(clashes(d).join(', '))+'.':'The original recipe stays as it is.'}</p>`:d.isNew?`<details class="opts"><summary>Paste a recipe from Claude</summary>${pasteBox()}</details>`:''}<form id="ownr" class="form">
   <label>Name<input type="text" name="n" value="${esc(d.n)}" required maxlength="80"></label>
   <div class="two"><label>Minutes<input type="number" name="t" value="${+d.t||20}" min="1" max="600"></label><label>Serves<input type="number" name="serves" value="${+d.serves||3}" min="1" max="20"></label></div>
   <label>Style<select name="c">${['','Peruvian','Italian','French'].map(c=>`<option value="${c}" ${d.c===c?'selected':''}>${c||'Other'}</option>`).join('')}</select></label>
@@ -1716,12 +1727,14 @@ document.addEventListener('change',async e=>{
   if(e.target.id==='restoref'&&e.target.files[0])$('#rmsg').textContent=restore(await e.target.files[0].text());
   if(e.target.id==='mynote')setMark(cur,{note:e.target.value.slice(0,1000)});
 });
+function keepDraft(o){const i=own.findIndex(x=>x.id===o.id);i<0?own.push(o):own[i]=o;store.set('own',own);for(const k in ART)if(k.startsWith(o.id))delete ART[k];loadOwn();draft=null;tab=back==='recipe'||back==='edit'?'book':back;open_(o.id);toast('Recipe saved')}
 document.addEventListener('submit',e=>{if(e.target.id!=='ownr')return;e.preventDefault();e.stopImmediatePropagation();
   const f=Object.fromEntries(new FormData(e.target)),o={id:draft.id,...f};
   if(!f.ing.trim()||!f.steps.trim()||!f.n.trim()){$('#ownmsg').textContent='Add a name, at least one ingredient and one step.';return}
-  const i=own.findIndex(x=>x.id===o.id);i<0?own.push(o):own[i]=o;store.set('own',own);for(const k in ART)if(k.startsWith(o.id))delete ART[k];loadOwn();draft=null;tab=back==='recipe'||back==='edit'?'book':back;open_(o.id);toast('Recipe saved')},true);
+  keepDraft(o)},true);
 loadOwn();applyTheme();
 loadPhotos();
+const OLLA='/*OLLA*/';
 /* ---- adapt a recipe with Claude, then bring the new version back ---- */
 const ASKS=['More protein','Quicker','Fewer ingredients','No oven','Cheaper','Milder for children','Without meat','Use leftovers'];
 let ad={id:null,picks:[],text:'',rules:true,busy:false,msg:''};
@@ -1741,7 +1754,7 @@ function recipeText(r,n){
 }
 function adPrompt(){
   const r=byId[ad.id],want=[...ad.picks,ad.text.trim()].filter(Boolean),rules=ad.rules?adRules():[];
-  return `Please adapt this recipe for me.\n\nWhat I'd like: ${want.join('; ')||'suggest one good variation'}\n${rules.length?'Always: '+rules.join('; ')+'\n':''}\n${recipeText(r,portions)}\n\nKeep it realistic for a home kitchen, and cook meat, fish and eggs safely. Finish with the full new recipe in exactly this layout, so I can paste it back into my recipe book:\n\n${SHAPE}`;
+  return `Please adapt this recipe for me.\n\nWhat I'd like: ${want.join('; ')||'suggest one good variation'}\n${rules.length?'Always: '+rules.join('; ')+'\n':''}\n${recipeText(r,portions)}\n\nKeep it realistic for a home kitchen, and cook meat, fish and eggs safely. Finish with the full new recipe in exactly this layout, so I can paste it back into my recipe book:\n\n${SHAPE}${HOME?'\n\nIf I say “save it to Olla” and you have artifact tools: my recipe book is the artifact '+OLLA+'. Write the final recipe to its database as a new document at own/own_ plus a few random letters, with the fields n (name), t (minutes, a number), serves (a number), c (Peruvian, Italian, French or empty), ing (ingredients, one per line), steps (method, one step per line) and note. Change nothing else there. If you can’t, tell me to copy your reply.':''}`;
 }
 /* reads that layout back, however it was dressed up */
 function readRecipe(text){
@@ -1760,34 +1773,39 @@ function readRecipe(text){
   return o.n&&o.ing.length&&o.steps.length?o:null;
 }
 function toDraft(o,from){
-  draft={id:'own_'+Date.now().toString(36),isNew:true,n:o.n.slice(0,80),t:o.t||from?.t||20,serves:o.serves||portions||3,ing:o.ing.join('\n'),steps:o.steps.join('\n'),note:(o.note||(from?'Adapted from '+from.n:'')).slice(0,200),c:from?.c||'',from:'claude'};
+  draft={id:'own_'+Date.now().toString(36),isNew:true,n:o.n.slice(0,80),t:o.t||from?.t||20,serves:o.serves||portions||3,ing:o.ing.join('\n'),steps:o.steps.join('\n'),note:(o.note||(from?'Adapted from '+from.n:'')).slice(0,200),c:from?.c||'',from:'claude',read:true};
   tab='edit';render();scrollTo(0,0);
 }
 const link=()=>'https://claude.ai/new?q='+encodeURIComponent(adPrompt());
 const pasteBox=()=>`<textarea id="adpaste" rows="5" placeholder="Paste Claude’s reply here" aria-label="Claude’s reply"></textarea><button class="wide" data-act="a_read">Read the recipe</button><p id="admsg" role="status"></p>`;
+const chatSteps=()=>`<ol class="steps3"><li><b>Open a Claude chat</b><span>Your recipe and request are already typed in. Press send.</span><a class="big wide btn${sampler?'':' primary'}" id="adlink" href="${esc(link())}" target="_blank" rel="noopener" data-act="a_open">Open in Claude</a><span id="adstat" role="status"></span></li><li><b>Talk until you’re happy</b><span>${HOME?'Ask Claude to “save it to Olla” and it can put it straight in. If it can’t, copy its last reply.':'Then copy its last reply.'}</span></li><li><b>Paste it back here</b><span>You check it before it’s saved.</span>${pasteBox()}</li></ol><details class="opts"><summary>See what’s sent</summary><pre id="adsee">${esc(adPrompt())}</pre><button data-act="a_copy">Copy it instead</button></details>`;
 function viewAdapt(){
   const r=byId[ad.id],rules=adRules(),here=!!sampler;
-  return `<header class="wiz"><button class="round" data-act="a_back" aria-label="Back to the recipe">‹</button></header><h1>Adapt this dish</h1>
-  <div class="meal">${img(r)}<div class="name"><b>${esc(r.n)}</b><small>${r.t} min · ${r.p} g protein · ${portions} portion${portions>1?'s':''}</small></div></div>
+  return `${subHead('Recipe','Change this dish')}
+  <div class="meal">${img(r)}<div class="name"><b>${esc(r.n)}</b><small>${r.t} min · ${r.p} g protein</small></div></div>
   <div class="pills">${ASKS.map(a=>`<button data-act="a_pick" data-v="${a}" aria-pressed="${ad.picks.includes(a)}">${a}</button>`).join('')}</div>
-  <label class="field">Or say it your way<textarea id="adtext" rows="3" maxlength="600" placeholder="e.g. I’ve only got turkey mince and half a cabbage">${esc(ad.text)}</textarea></label>
-  ${rules.length?`<label class="line"><span>Remind Claude: ${esc(rules.join(', '))}</span><input type="checkbox" id="adrules" ${ad.rules?'checked':''}></label>`:''}
-  <div class="stack">${here?`<button class="big primary wide" data-act="a_here" ${ad.busy?'disabled':''}>${ad.busy?'Adapting…':'Adapt it here'}</button>`:''}
-  <a class="big wide btn${here?'':' primary'}" id="adlink" href="${esc(link())}" target="_blank" rel="noopener" data-act="a_open">Continue in Claude</a></div>
-  <p class="mute" id="adstat" role="status">${esc(ad.msg||(here?'“Continue in Claude” opens a chat with this recipe, for a longer back and forth.':'Opens a Claude chat with this recipe. You need a Claude account.'))}</p>
-  <details class="opts"><summary>See what’s sent</summary><pre id="adsee">${esc(adPrompt())}</pre><button data-act="a_copy">Copy it instead</button></details>
-  <h2 class="sec">Bring the new version back</h2><p class="mute">Copy Claude’s reply and paste it here. You can check it before saving, and the original stays as it is.</p>${pasteBox()}`;
+  <label class="field">Or say it your way<textarea id="adtext" rows="2" maxlength="600" placeholder="I’ve only got turkey mince and half a cabbage">${esc(ad.text)}</textarea></label>
+  ${rules.length?`<label class="line"><span>Keep to: ${esc(rules.join(', '))}</span><input type="checkbox" id="adrules" ${ad.rules?'checked':''}></label>`:''}
+  ${here?`<button class="big primary wide" data-act="a_here" ${ad.busy?'disabled':''}>${ad.busy?'Writing your version…':'Write my version'}</button>${ad.msg?`<p role="status">${esc(ad.msg)}</p>`:''}<details class="opts" id="d-chat"><summary>Talk it through in a Claude chat instead</summary>${chatSteps()}</details>`:chatSteps()}`;
 }
+/* the new version, to read before you keep it. Ask for more changes without leaving */
+function viewDraft(){const d=draft,L=s=>String(s).split('\n').filter(x=>x.trim()),c=clashes(d);
+  return `${subHead('Recipe','Your version')}<section class="dr"><h2>${esc(d.n)}</h2><p class="mute">${+d.t||20} min, serves ${+d.serves||3}</p>${d.change?`<p><b>What changed:</b> ${esc(d.change)}</p>`:''}${c.length?`<p class="tip"><b>Contains something you leave out:</b> ${esc(c.join(', '))}.</p>`:''}
+  <h3 class="h3">Ingredients</h3><ul class="plain">${L(d.ing).map(x=>`<li>${esc(x)}</li>`).join('')}</ul><h3 class="h3">Method</h3><ol class="plain">${L(d.steps).map(x=>`<li>${esc(x)}</li>`).join('')}</ol>${d.note?`<p class="mute">${esc(d.note)}</p>`:''}</section>
+  <button class="big primary wide" data-act="a_save">Save to Recipes</button>
+  ${sampler?`<form id="adagain"><label class="field">Not quite?<div class="sayrow"><input type="text" id="adm" maxlength="300" placeholder="Use less rice, skip the ginger" ${ad.busy?'disabled':''}><button class="primary" ${ad.busy?'disabled':''}>${ad.busy?'Changing…':'Change it'}</button></div></label></form>${ad.msg?`<p role="status">${esc(ad.msg)}</p>`:''}`:''}
+  <button class="linkb center_" data-act="a_hand">Edit it by hand</button><p class="mute center">The original stays as it is. Check cooking times before you cook it.</p>`}
 const adSync=()=>{const a=$('#adlink'),s=$('#adsee');if(a)a.href=link();if(s)s.textContent=adPrompt()};
-async function adHere(){
-  const r=byId[ad.id];ad.busy=true;ad.msg='';render();
+async function adHere(more){
+  const r=byId[ad.id],was=draft;ad.busy=true;ad.msg='';render();
+  const ask=more?`Here is a recipe we are adjusting:\n\n${was.n} (serves ${was.serves}, ${was.t} min)\nIngredients:\n${was.ing}\nMethod:\n${was.steps}\n\nChange only this: ${JSON.stringify(more)}\n${ad.rules&&adRules().length?'Always: '+adRules().join('; ')+'\n':''}Keep everything else the same. Cook meat, fish and eggs safely. `:adPrompt().split('Finish with the full new recipe')[0];
   try{
-    const x=await sampler.json(adPrompt().split('Finish with the full new recipe')[0]+'Reply as JSON only: {"name":"...","serves":3,"minutes":20,"ingredients":["250 g spaghetti","2 courgettes"],"steps":["..."],"note":"..."}');
+    const x=await sampler.json(ask+'Reply as JSON only: {"name":"...","serves":3,"minutes":20,"ingredients":["250 g spaghetti","2 courgettes"],"steps":["..."],"note":"...","change":"one short sentence on what you changed"}');
     const L=v=>(Array.isArray(v)?v:[]).map(s=>String(s).replace(/\s*\n\s*/g,' ').trim()).filter(Boolean),o={n:String(x?.name||''),t:parseInt(x?.minutes)||'',serves:parseInt(x?.serves)||'',ing:L(x?.ingredients),steps:L(x?.steps),note:String(x?.note||'')};
     ad.busy=false;if(!o.n||!o.ing.length||!o.steps.length)throw {};
-    if(tab==='adapt'&&ad.id===r.id)return toDraft(o,r);
-  }catch(e){ad.busy=false;ad.msg=e?.code==='not_granted'?'This needs your permission to ask Claude.':e?.code==='rate_limited'?'Too many requests just now. Try again in a minute.':'That didn’t come back as a recipe. Try again, or continue in Claude.'}
-  if(tab==='adapt')render();
+    if(more?tab==='edit'&&draft===was:tab==='adapt'&&ad.id===r.id){toDraft(o,r);draft.change=String(x.change||'').slice(0,200);render();return}
+  }catch(e){ad.busy=false;ad.msg=e?.code==='not_granted'?'This needs your permission to ask Claude.':e?.code==='rate_limited'?'Too many requests just now. Try again in a minute.':'That didn’t come back as a recipe. Try again.'}
+  if(tab==='adapt'||tab==='edit')render();
 }
 /* warn before saving if the new version contains something they leave out */
 function clashes(d){
@@ -1802,10 +1820,13 @@ document.addEventListener('click',e=>{
   else if(act==='a_back')goUp();
   else if(act==='a_pick'){const i=ad.picks.indexOf(v);i<0?ad.picks.push(v):ad.picks.splice(i,1);t.setAttribute('aria-pressed',i<0);adSync()}
   else if(act==='a_here')adHere();
-  else if(act==='a_open'){navigator.clipboard?.writeText(adPrompt()).then(()=>{ad.msg='Copied too. If the chat opens empty, just paste.';const s=$('#adstat');if(s)s.textContent=ad.msg},()=>{})}
+  else if(act==='a_hand'){draft.read=false;render();scrollTo(0,0)}
+  else if(act==='a_save'){const d=draft;keepDraft({id:d.id,n:d.n,t:d.t,serves:d.serves,ing:d.ing,steps:d.steps,note:d.note,c:d.c||''})}
+  else if(act==='a_open'){navigator.clipboard?.writeText(adPrompt()).then(()=>{const s=$('#adstat');if(s)s.textContent='Copied too. If the chat opens empty, paste.'},()=>{})}
   else if(act==='a_copy')copy(adPrompt(),t);
   else if(act==='a_read'){const o=readRecipe($('#adpaste').value);if(o)toDraft(o,tab==='adapt'?byId[ad.id]:null);else $('#admsg').textContent='I couldn’t find a full recipe there. It needs a name, ingredients and a method. Ask Claude to repeat it in the layout you sent.'}
 });
+document.addEventListener('submit',e=>{if(e.target.id!=='adagain')return;e.preventDefault();e.stopImmediatePropagation();const v=$('#adm').value.trim();if(v&&!ad.busy)adHere(v)},true);
 document.addEventListener('input',e=>{if(e.target.id==='adtext'){ad.text=e.target.value;adSync()}});
 document.addEventListener('change',e=>{if(e.target.id==='adrules'){ad.rules=e.target.checked;adSync()}});
 /* ---- one shared book (the Claude version): weeks, ticks, favourites, notes, recipes, planning choices.
