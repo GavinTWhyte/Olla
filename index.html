@@ -352,6 +352,7 @@ function paint(r,Z,bare){
    [/sea bass|hake|cod|mackerel/,()=>each(3,125,()=>{x.fillStyle=has(/mackerel/)?'#8c9a9c':'#f4ecdd';x.beginPath();x.moveTo(-95,-5);x.quadraticCurveTo(0,-65,95,-10);x.quadraticCurveTo(10,60,-95,-5);x.fill();flat();x.strokeStyle='#b9873f88';x.lineWidth=8;for(const k of[-35,0,35]){x.beginPath();x.moveTo(k-12,-28);x.lineTo(k+12,22);x.stroke()}})],
    [/steak/,()=>each(7,110,()=>{x.fillStyle='#6b3424';x.beginPath();x.roundRect(-70,-24,140,48,18);x.fill();flat();x.fillStyle='#c4675c';x.beginPath();x.roundRect(-60,-10,120,24,10);x.fill()})],
    [/turkey mince/,()=>r.n.match(/meatball/i)?each(11,170,()=>{disc(0,0,36,'#9c5a32');shine(0,0,36,36,0,.3)}):r.n.match(/burger/i)?0:cube(['#a9693e','#8d512c','#bf8452'],90,19)],
+   [/\bham\b|prosciutto|bacon/,()=>each(6,165,()=>{x.fillStyle='#e79a96';x.beginPath();x.moveTo(-72,-14);x.bezierCurveTo(-40,-52,-8,8,24,-34);x.bezierCurveTo(50,-52,78,-22,66,12);x.bezierCurveTo(40,46,8,0,-22,36);x.bezierCurveTo(-50,48,-84,20,-72,-14);x.fill();flat();x.strokeStyle='#fbe3de';x.lineWidth=7;x.beginPath();x.moveTo(-60,-6);x.bezierCurveTo(-34,-34,-6,18,26,-16);x.bezierCurveTo(44,-32,58,-16,56,0);x.stroke()})],
    [/chicken(?! stock)/,()=>each(has(/egg|salmon/)?5:9,170,()=>{x.fillStyle='#e0ab5e';x.beginPath();x.roundRect(-58,-23,116,46,22);x.fill();flat();x.strokeStyle='#8f561f99';x.lineWidth=7;for(const k of[-28,4,34]){x.beginPath();x.moveTo(k-10,-19);x.lineTo(k+6,19);x.stroke()}shine(0,0,58,23,0,.2)})],
    [/clam/,()=>each(17,205,()=>{x.fillStyle='#cdbfa6';x.beginPath();x.arc(0,0,34,Math.PI,TAU);x.quadraticCurveTo(0,26,-34,0);x.fill();flat();x.strokeStyle='#6f5f4a';x.lineWidth=2;for(let a=3.4;a<6.1;a+=.3){x.beginPath();x.moveTo(0,8);x.lineTo(Math.cos(a)*32,Math.sin(a)*32);x.stroke()}})],
    [/prawn/,()=>each(14,190,()=>{x.strokeStyle='#ef8159';x.lineWidth=20;x.lineCap='round';x.beginPath();x.arc(0,0,24,0,4);x.stroke();flat();x.strokeStyle='#ffd9c8';x.lineWidth=4;for(let a=.5;a<4;a+=.7){x.beginPath();x.moveTo(Math.cos(a)*16,Math.sin(a)*16);x.lineTo(Math.cos(a)*32,Math.sin(a)*32);x.stroke()}})],
@@ -1356,7 +1357,7 @@ function ideas(s,d,t){
 }
 const pic_=(e,i)=>{const r=e.id&&byId[e.id],s=shotFor(e);return r?img(r,'',640):s?`<img src="photos/${s}.jpg" alt="">`:`<span class="dot">${ic(i)}</span>`};
 function card_(x,s,buttons){const r=x.e.id&&byId[x.e.id];
-  return `<section class="next_">${r?`<button class="ph" data-act="open" data-id="${r.id}" aria-label="Open the recipe for ${esc(r.n)}">${pic_(x.e,ICON[s])}<span class="rec">Recipe</span></button>`:`<div class="ph${x.shot&&shotFor(x.shot)?'':' low'}">${pic_(x.shot||x.e,x.icon||ICON[s])}</div>`}<div class="nb"><h2>${esc(r?r.n:x.e.n)}</h2><p>${x.why&&!x.why.startsWith('Planned')?esc(x.why)+'. ':''}${r?r.t+' min, ':x.e.est?'about ':''}${Math.round(x.e.p*(x.e.x||1))} g protein${planning?'. Writing the recipe…':''}</p>${buttons}</div></section>`}
+  return `<section class="next_">${r?`<button class="ph" data-act="open" data-id="${r.id}" aria-label="Open the recipe for ${esc(r.n)}">${pic_(x.e,ICON[s])}${buttons.includes('See recipe')?'':'<span class="rec">Recipe</span>'}</button>`:`<div class="ph${x.shot&&shotFor(x.shot)?'':' low'}">${pic_(x.shot||x.e,x.icon||ICON[s])}</div>`}<div class="nb"><h2>${esc(r?r.n:x.e.n)}</h2><p>${x.why&&!x.why.startsWith('Planned')?esc(x.why)+'. ':''}${r?r.t+' min, ':x.e.est?'about ':''}${Math.round(x.e.p*(x.e.x||1))} g protein${planning?'. Writing the recipe…':''}</p>${buttons}</div></section>`}
 /* it is time for this meal: the same card, and the main button becomes "I had this" */
 function hero(s,d,t){
   shelf=ideas(s,d,t).slice(0,1);shelfI=0;const n=rowName(s).toLowerCase();
@@ -1695,7 +1696,7 @@ function parseLine(line,serves){
   if(known)name=known[0];else name=name[0].toUpperCase()+name.slice(1);
   return [name,Math.max(1,Math.round(g*3/serves*10)/10),known?known[2]:(SECTION.find(([re])=>re.test(name))||[0,'Added'])[1]];
 }
-function loadOwn(){
+function loadOwn(){macK=''; /* new dish objects start at zero, so always work their figures out again */
   for(const id in byId)if(id.startsWith('own_'))delete byId[id];
   for(let i=RECIPES.length-1;i>=0;i--)if(RECIPES[i].id.startsWith('own_'))RECIPES.splice(i,1);
   if(!Array.isArray(own))own=[];
