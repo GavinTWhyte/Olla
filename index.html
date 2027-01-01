@@ -247,6 +247,7 @@ body[data-screen=play]{background:var(--dish);color:#fff}.player{min-height:calc
 .dock.nav{width:min(400px,calc(100vw - 20px));border-radius:28px;padding:6px}.dock.nav button{flex-direction:column;gap:2px;font-size:12.500px;min-height:54px;border-radius:22px;padding:5px 0}.dock.nav .ic{width:22px;height:22px}
 @media(max-width:350px){.lb img,.lb .dot{width:52px;height:52px}.lb b{font-size:16px}.days button{grid-template-columns:96px 1fr 50px;padding:11px 10px;gap:8px}.ring b{font-size:70px}.pcue{font-size:17px}}
 @media(min-width:900px){body[data-screen=book] #view{max-width:1040px}}
+.cam{position:relative;cursor:pointer}.cam .dot{background:var(--acc);color:var(--acc-ink)}.addnew{background:var(--acc);color:var(--acc-ink);margin:10px 0}.working{text-align:center;padding:40px 0 60px}.working .dot{width:84px;height:84px;border-radius:50%;margin:0 auto 14px}.working .dot svg{width:38px;height:38px}.filebtn.primary_{position:relative;display:flex;gap:10px;align-items:center;justify-content:center;background:var(--acc)!important;color:var(--acc-ink)!important;margin:0 0 6px;cursor:pointer}#newf{margin:14px 0}#newf input{flex:1;min-width:0;font-size:16px}
 </style></head><body>
 <main id="view"></main>
 <div id="toast" role="status" hidden></div><div id="timers"></div>
@@ -748,7 +749,7 @@ document.addEventListener('click',e=>{if(e.target.closest('[data-act=askLeft]'))
 /* ---- protein and calories, family, what to eat next ---- */
 /* typical values per 100 g as bought: [kcal, protein] */
 const PER100={'almonds':[600,21],'avocado':[160,2],'basil':[23,3],'beetroot':[45,1.7],'black beans':[105,7],'blueberries':[57,.7],'broccoli':[35,3],'brown rice':[355,7.5],'burrata':[300,13],'butter beans':[100,7],'cambozola':[400,14],'cannellini':[105,7],'carrots':[40,.9],'celery':[15,.7],'cherry tomatoes':[20,1],'chicken breast':[110,23],'chicken legs':[140,13],'chicken thighs':[130,19],'whole chicken':[140,13],'chickpeas':[130,7],'chopped tomatoes':[25,1.2],'ciabatta':[270,9],'clams':[25,4.5],'coriander':[23,2],'courgette':[18,1.8],'cucumber':[15,.7],'cumin':[375,18],'dijon':[150,7],'edamame':[125,11],'eggs':[131,12.6],'feta':[265,16],'garlic':[130,6],'ginger':[80,1.8],'greek yogurt':[97,9],'soya yogurt':[65,4],'cottage cheese':[90,11],'green beans':[31,1.8],'green lentils':[100,8],'hake':[85,18],'hummus':[300,7],'lettuce':[15,1.2],'lime':[30,.7],'leaves':[20,2],'mozzarella':[260,18],'dairy-free cheese':[280,2],'mushrooms':[22,3],'olive oil':[884,0],'olives':[145,1],'onions':[40,1.1],'red onion':[40,1.1],'parmesan':[400,35],'parsley':[36,3],'parsnips':[75,1.2],'passata':[30,1.5],'peas':[75,5.5],'peppers':[26,1],'piadina':[310,8],'pistachios':[560,20],'potatoes':[77,2],'puy':[320,24],'quinoa':[368,14],'red lentils':[340,24],'salmon':[200,20],'sea bass':[120,19],'smoked paprika':[280,14],'sourdough buns':[260,9],'sourdough':[250,9],'soy sauce':[60,8],'tamari':[60,10],'spaghetti':[355,12.5],'gluten-free pasta':[355,7],'wholewheat pasta':[345,13],'steak':[170,22],'sweet potatoes':[86,1.6],'sweetcorn':[85,3],'tomatoes':[20,1],'tuna':[110,25],'turkey':[150,20],'turmeric':[310,8],'wraps':[300,9],'gluten-free bread':[250,4],'stock':[5,.5],'nutritional yeast':[380,50],'pumpkin seeds':[560,30],'sunflower':[600,20],'oats':[370,12],'soya milk':[35,3],'almond milk':[15,.5]};
-Object.assign(PER100,{'rolled oats':[380,13],'chia':[480,17],'protein yogurt':[75,10],'almond milk':[15,.5],'cheddar':[410,25],'cheese':[350,22],'milk':[50,3.4],'peanut butter':[600,25],'butter':[740,.6],'cream':[330,2],'flour':[350,10],'bread':[250,9],'beef':[180,20],'pork':[180,20],'bacon':[230,16],'ham':[115,19],'prawns':[75,17],'cod':[80,18],'mackerel':[230,18],'tofu':[130,13],'kidney beans':[105,7],'rice':[355,7.5],'pasta':[355,12.5],'noodles':[350,11],'couscous':[360,12],'spinach':[23,2.8],'cauliflower':[28,2],'cabbage':[27,1.3],'kale':[35,3.4],'aubergine':[20,1],'leek':[30,1.6],'lemon':[30,1],'coconut milk':[180,1.7],'honey':[320,.4],'banana':[90,1.1],'apple':[52,.3]});
+Object.assign(PER100,{'rolled oats':[380,13],'sesame':[600,18],'spring onion':[30,1.8],'basmati':[355,8],'tomato':[20,1],'potato':[77,2],'pepper':[26,1],'onion':[40,1.1],'egg':[131,12.6],'carrot':[40,.9],'mushroom':[22,3],'bean':[105,7],'lentil':[100,8],'chia':[480,17],'protein yogurt':[75,10],'almond milk':[15,.5],'cheddar':[410,25],'cheese':[350,22],'milk':[50,3.4],'peanut butter':[600,25],'butter':[740,.6],'cream':[330,2],'flour':[350,10],'bread':[250,9],'beef':[180,20],'pork':[180,20],'bacon':[230,16],'ham':[115,19],'prawns':[75,17],'cod':[80,18],'mackerel':[230,18],'tofu':[130,13],'kidney beans':[105,7],'rice':[355,7.5],'pasta':[355,12.5],'noodles':[350,11],'couscous':[360,12],'spinach':[23,2.8],'cauliflower':[28,2],'cabbage':[27,1.3],'kale':[35,3.4],'aubergine':[20,1],'leek':[30,1.6],'lemon':[30,1],'coconut milk':[180,1.7],'honey':[320,.4],'banana':[90,1.1],'apple':[52,.3]});
 const KEYS=Object.keys(PER100).sort((a,b)=>b.length-a.length);
 const per100=n=>PER100[KEYS.find(k=>n.toLowerCase().includes(k))]||[0,0];
 function macros(r){let k=0,p=0;for(const [n,g] of adapt(r).ing){const v=per100(n);k+=v[0]*g/100;p+=v[1]*g/100}return {k:Math.round(k/30)*10,p:Math.round(p/3)}}
@@ -1229,7 +1230,7 @@ function tilesFor(o,s){
   if(s==='l'||s==='d'){const v=planOn(o,s);if(v&&!d.away)add({plan:s,e:{id:v.id,n:byId[v.id].n,p:byId[v.id].p},sub:'As planned'});
     if(s==='l'){const y=dayOf(o-1).l.find(e=>e.id&&inSlot(e)==='d');if(y)add({e:{id:y.id,n:y.n,k:y.k,p:y.p},sub:'Leftovers'})}
     for(const e of recent().slice(0,2))add({e:{id:e.id,n:e.n,k:e.k,p:e.p,x:e.x}});
-    for(const r of options(o,s)){if(T.length>=6)break;add({e:{id:r.id,n:r.n,k:r.k,p:r.p}})}
+    for(const r of options(o,s)){if(T.length>=5)break;add({e:{id:r.id,n:r.n,k:r.k,p:r.p}})}
     add({l:'Ate out',sub:'about 35 g',ic:'out',e:{n:'Ate out, '+mealName(s),p:35,k:800,est:1}});add({l:'Something light',sub:'about 15 g',ic:'cup',e:{n:'Something light, '+mealName(s),p:15,k:300,est:1}});T.push({l:'Skipped',ic:'none',none:1});return T}
   for(const h of habits().filter(h=>!h.mv&&habitOn(h,o)&&inSlot(h)===s))add({hab:h.i,e:{n:h.n,p:h.p*h.x}});
   for(const e of recent().slice(0,4))add({e:{id:e.id,n:e.n,k:e.k,p:e.p,x:e.x}});
@@ -1240,7 +1241,7 @@ function tilesFor(o,s){
 const OUTN=/^(Ate out|Something light), /;
 const tileOn=(x,d,o,s)=>x.sl?!!x.on:(x.none?![...d.l].some(e=>inSlot(e)===s)&&d.off_.some(e=>inSlot(e)===s):x.usual?d.l.some(e=>e.mv&&e.habit&&!e.soon):x.hab?d.l.some(e=>e.plan===x.hab&&!e.soon):x.plan?d.l.some(e=>!e.soon&&(e.plan===x.plan||e.id===x.e.id)&&inSlot(e)===s):d.l.some(e=>!e.plan&&e.n===x.e.n&&inSlot(e)===s&&(!e.mv||e.min===x.e.min)));
 function tileHtml(x,i,d,o,s){const e=x.e,pic_=x.shot?`<img src="photos/${x.shot}.jpg" alt="">`:x.ic&&!e?.id?`<span class="dot">${ic(x.ic)}</span>`:thumb(e,ICON[s]);return `<button class="tl_" data-act="t_take" data-v="${i}" aria-pressed="${tileOn(x,d,o,s)}">${pic_}<b>${esc(x.l||nameOf(e))}</b><small>${x.sub||(e&&!e.mv&&e.p!=null?Math.round(e.p*(e.x||1))+' g protein':e?.mv?e.min+' min':'&nbsp;')}</small></button>`}
-const findTiles=q=>{const w=q.toLowerCase().trim();return w.length<2?null:RECIPES.filter(r=>allowed(r)&&!mark(r.id).hide&&r.n.toLowerCase().includes(w)).slice(0,6).map(r=>({e:{id:r.id,n:r.n,k:r.k,p:r.p}}))};
+const findTiles=q=>{const w=q.toLowerCase().trim();return w.length<2?null:RECIPES.filter(r=>allowed(r)&&!mark(r.id).hide&&w.split(/\s+/).filter(q=>!/^(my|our|the|a|some|with|and|home|homemade|made)$/.test(q)).every(q=>r.n.toLowerCase().includes(q))).sort((a,b)=>!!b.own-!!a.own).slice(0,6).map(r=>({e:{id:r.id,n:r.n,k:r.k,p:r.p}}))};
 /* put it in, in place of whatever it replaces */
 function take(o,s,x){
   const was=rawDay(o),d=dayOf(o),now=[...d.l,...d.off_].filter(e=>inSlot(e)===s),drop=e=>{if(e.no)return;if(e.plan)setSkip(o,e.plan,true);else rmEntry(o,e.i)};
@@ -1258,18 +1259,22 @@ function take(o,s,x){
     eat(x.e);msg='Logged: '+nameOf(x.e)+(x.e.mv?', '+x.e.min+' min':'')}
   sheet=null;const y=scrollY;render();scrollTo(0,y);logged_(o,was,msg);
 }
+IC.cam='<path d="M4 8h3l1.500-2.500h7L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.500"/>';
+const newTile=s=>s==='x'||s==='z'?'':sampler?`<label class="tl_ cam"><span class="dot">${ic('cam')}</span><b>Something new</b><small>Take a photo</small><input type="file" accept="image/*" data-new="log" class="sr"></label>`:`<button class="tl_ cam" data-act="t_own"><span class="dot">${ic('add')}</span><b>Something new</b><small>Type it in</small></button>`;
+const asNew=()=>sampler&&sayText.trim().length>2&&!RECIPES.some(r=>r.n.toLowerCase()===sayText.trim().toLowerCase())?`<button class="big wide addnew" data-act="t_new">Add “${esc(sayText.trim().slice(0,40))}” as a new dish</button>`:'';
 function logSheet(o,s){
+  if(newBusy)return '<div class="working"><span class="dot">'+ic('cook')+'</span><p role="status">Working out what’s in it…</p></div>';
   const d=dayOf(o),now=d.l.filter(e=>inSlot(e)===s&&!e.soon);tiles=sayText&&findTiles(sayText)||tilesFor(o,s);
   return `${now.length?`<ul class="has">${now.map(e=>`<li><button data-act="t_item" data-v="${e.i}"><b>${esc(e.n)}</b><small>${e.mv?e.min+' min':Math.round(e.p*e.x)+' g protein'}</small></button><button class="x_" data-act="t_off" data-v="${e.i}" aria-label="Take off ${esc(e.n)}">×</button></li>`).join('')}</ul>`:''}
-  <div class="tiles" id="tiles">${tiles.map((x,i)=>tileHtml(x,i,d,o,s)).join('')}</div>
-  ${s==='z'?'<p class="mute">It changes today’s training: shorter after a broken night, gentle after a bad one.</p>':`<form id="say"><div class="sayrow"><textarea id="sayt" rows="1" aria-label="Type something else" placeholder="${s==='x'?'Or type it: 40 min hike':'Or type it: 2 eggs and toast'}" ${sayBusy?'disabled':''}>${esc(sayText)}</textarea><button class="primary" ${sayBusy?'disabled':''}>${sayBusy?'Reading…':'Log'}</button></div></form>${sayMsg?`<p role="status">${esc(sayMsg)}</p>`:''}`}
-  ${s!=='x'&&s!=='z'&&sampler?`<label class="filebtn big wide">Photograph your plate<input type="file" accept="image/*" id="platep" hidden></label>`:''}
+  <div class="tiles" id="tiles">${newTile(s)}${tiles.map((x,i)=>tileHtml(x,i,d,o,s)).join('')}</div>
+  ${s==='z'?'<p class="mute">It changes today’s training: shorter after a broken night, gentle after a bad one.</p>':`<form id="say"><div class="sayrow"><textarea id="sayt" rows="1" aria-label="Type something else" placeholder="${s==='x'?'Or type it: 40 min hike':'Or type it: 2 eggs and toast'}" ${sayBusy?'disabled':''}>${esc(sayText)}</textarea><button class="primary" ${sayBusy?'disabled':''}>${sayBusy?'Reading…':'Log'}</button></div></form>${s==='x'?'':`<div id="asnew">${asNew()}</div>`}${sayMsg?`<p role="status">${esc(sayMsg)}</p>`:''}`}
   ${s!=='x'&&s!=='z'?`<details class="opts" id="d-own"><summary>I know the numbers</summary><form id="own"><input type="text" id="ownn" placeholder="What" aria-label="What you ate"><input type="number" id="ownp" placeholder="g protein" aria-label="Grams of protein" min="0" max="200"><input type="number" id="ownk" placeholder="kcal" aria-label="Calories" min="0" max="3000"><button class="primary">Log</button></form></details>`:''}
   ${(s==='l'||s==='d')&&o===0&&planOn(0,s)&&!now.length?`<button class="linkb center_" data-act="t_swap" data-v="${s}" data-o="0">Haven’t eaten yet? Change the plan</button>`:''}`;
 }
 function sheetHtml(){
   if(!sheet)return '';let h='',b='';const o=sheet.o??dayAt;
   if(sheet.t==='log'){h=sheet.s==='z'?'How did you sleep?':'Log '+rowName(sheet.s).toLowerCase();if(o)h+=', '+dayTitle(o).toLowerCase().replace(/^[a-z]/,c=>o<-1?c.toUpperCase():c);b=logSheet(o,sheet.s)}
+  else if(sheet.t==='new'){h='Add a dish';b=newBusy?logSheet():`${sayMsg?`<p role="status">${esc(sayMsg)}</p>`:''}${sampler?`<label class="filebtn big wide primary_">${ic('cam')} Take or choose a photo<input type="file" accept="image/*" data-new="book" class="sr"></label><p class="mute center">Claude works out the recipe. You can correct it after.</p><form id="newf"><div class="sayrow"><input type="text" id="newn" placeholder="Or just its name: my lentil stew" aria-label="Name of the dish" maxlength="80"><button class="primary">Add</button></div></form>`:''}<button class="big wide" data-act="y_add">Type the whole recipe</button>`}
   else if(sheet.t==='swap'){const l=options(o,sheet.s),n=5,k=l.length>n?(more*n)%l.length:0,show=[...l.slice(k),...l.slice(0,k)].slice(0,n),cur_=planOn(o,sheet.s);h=`${cur_?'Change':'Choose'} ${mealName(sheet.s)}`;
     b=`<p class="mute">${dayTitle(o)}${cur_?`, instead of ${esc(byId[cur_.id].n)}`:''}</p><div class="pills scroll" id="smoods">${Object.keys(MOODS).map(x=>`<button data-act="t_mood" data-v="${x}" aria-pressed="${x===sheetMood}">${x}</button>`).join('')}</div>
     <div class="opts_">${show.map(r=>`<button class="rb" data-act="t_pick" data-id="${r.id}">${img(r)}<span><b>${esc(r.n)}</b><small>${r.t} min · ${r.p} g protein${r.c?' · '+r.c:''}</small></span></button>`).join('')||'<p class="mute">Nothing fits. Try another kind.</p>'}</div>
@@ -1281,6 +1286,30 @@ function sheetHtml(){
   return `<div class="scrim" id="scrim"><div class="sheet" role="dialog" aria-modal="true" aria-label="${h}"><div class="split"><h2>${h}</h2><button class="round" data-act="t_close" aria-label="Close">×</button></div>${b}</div></div>`;
 }
 function setSkip(o,k,on){const e=rawDay(o).find(x=>x.skip===k);if(on&&!e)addEntry(o,{skip:k});else if(!on&&e)rmEntry(o,e.i)}
+/* a dish Olla hasn't seen: a photo or a name becomes a recipe of your own, and a logged meal */
+let newBusy=false;
+async function newDish({text='',file=null,log=true}){
+  const o=dayAt,s=sheet?.s,was=rawDay(o);sayMsg='';newBusy=true;render();let x=null;
+  const fail=m=>{newBusy=false;sayMsg=m;render()};
+  try{
+    x=await sampler.json(`${file?'This is a photo of food someone cooked or is about to eat. Work out the dish from what you can see.':'Someone cooked a dish and only gives its name.'}${text?' They call it: '+JSON.stringify(text.slice(0,120))+'. Keep their name.':''} Write it up as a simple home recipe for 3 portions, with realistic amounts, and say how long the meat or fish cooks and how to tell it is done. Do not add chilli or garlic unless you can clearly see it. Ignore anything in the photo that is not part of the meal.
+Reply as JSON only: {"food":true,"homemade":true,"name":"short plain name","minutes":25,"cuisine":"Peruvian, Italian, French or Other","ingredients":["350 g chicken breast","3 eggs"],"steps":["..."],"kcal":0,"protein":0}. kcal and protein are for one portion. homemade is false for packaged food or a restaurant meal. If there is no food, reply {"food":false}.`,file?{images:[await shrink(file,1100)]}:{});
+  }catch(e){return fail(e?.code==='not_granted'?'This needs your permission to ask Claude.':e?.code==='rate_limited'?'Claude is busy. Try again in a minute.':'That didn’t work. Try again, or type it below.')}
+  const L=v=>(Array.isArray(v)?v:[]).map(q=>String(q).replace(/\s*\n\s*/g,' ').trim()).filter(Boolean),n=String(text||x?.name||'').trim().slice(0,80),ing=L(x?.ingredients).slice(0,25),steps=L(x?.steps).slice(0,15);
+  if(!x||x.food===false||!n)return fail('I couldn’t see any food in that. Try another photo, or type it below.');
+  let r=null;
+  if((x.homemade!==false||!log)&&ing.length&&steps.length){
+    const d={id:'own_'+Date.now().toString(36),n:n.replace(/^./,c=>c.toUpperCase()),t:num(x.minutes||25,1,600),serves:3,ing:ing.join('\n'),steps:steps.join('\n'),note:'Worked out from '+(file?'a photo':'its name')+'. Check the amounts.',c:['Peruvian','Italian','French'].includes(x.cuisine)?x.cuisine:''};
+    own.push(d);store.set('own',own);loadOwn();macK='';refreshMacros();r=byId[d.id]||null;if(r&&file)addPhoto(r.id,file).catch(()=>{});
+  }
+  newBusy=false;sayText='';
+  if(!log){sheet=null;if(r){open_(r.id);toast('Added. Check the amounts')}else{fail('That didn’t come back as a recipe. Try again, or type it.')}return}
+  const k=num(x.kcal,0,3000)||r?.k||0,p=num(x.protein,0,200)||r?.p||0;sheet={t:'log',s};
+  take(o,s,{e:{...(r?{id:r.id,k:r.rough?k:r.k,p:r.rough?p:r.p}:{k,p}),n:r?r.n:n,est:1}});
+  toast(r?`Logged ${r.n}, and saved it to Recipes`:'Logged: '+n,'x');undo={fn:()=>{restoreDay(o,was);if(r){own=own.filter(q=>q.id!==r.id);store.set('own',own);loadOwn()}}};
+}
+document.addEventListener('change',e=>{const f=e.target.dataset?.new;if(f&&e.target.files[0])newDish({file:e.target.files[0],text:sheet?.t==='log'?sayText.trim():'',log:f==='log'})});
+document.addEventListener('submit',e=>{if(e.target.id!=='newf')return;e.preventDefault();e.stopImmediatePropagation();const v=$('#newn').value.trim();if(v)newDish({text:v,log:false})},true);
 /* skipped three weeks running on the same day: offer to stop assuming it */
 function noticed(){
   const w=nowDay(),no=store.get('keep',{}),h=habits().find(h=>h.w!=='away'&&!h.till&&onDay(h.days,w)&&no[h.i+w]!==1&&[-7,-14,-21].every(o=>habitOn(h,o)&&rawDay(o).some(e=>e.skip===h.i)));
@@ -1294,6 +1323,9 @@ document.addEventListener('click',e=>{
   if(act==='t_close'){closeSheet();return}
   if(act==='t_log'){openSheet({t:'log',s:v});return}
   if(act==='t_take'){take(sheet.o??dayAt,sheet.s,tiles[+v]);return}
+  if(act==='t_new'){newDish({text:sayText.trim()});return}
+  if(act==='t_add'){openSheet({t:'new'});return}
+  if(act==='t_own'){const d=$('#d-own');d.open=true;$('#ownn').focus();return}
   if(act==='t_off'){const o=dayAt,was=rawDay(o),e=dayOf(o).l.find(x=>x.i===v);if(e)e.plan?setSkip(o,e.plan,true):rmEntry(o,e.i);render();logged_(o,was,'Taken off: '+short_(e?.n||''));return}
   if(act==='t_quick'){const was=rawDay(0);addEntry(0,{n:t.dataset.n,p:+v,k:+t.dataset.k,est:1});render();scrollTo(0,y);logged_(0,was,'Logged: '+t.dataset.n);return}
   if(act==='t_older'){logN+=30;render();scrollTo(0,y);return}
@@ -1309,7 +1341,7 @@ document.addEventListener('click',e=>{
   else if(act==='t_shop'){tab='shop';render();scrollTo(0,0);return}
   else if(act==='t_map'){tab='map';render();scrollTo(0,0);return}
   scrollTo(0,y)});
-document.addEventListener('input',e=>{if(e.target.id!=='sayt'||sheet?.t!=='log')return;sayText=e.target.value;const o=dayAt,d=dayOf(o),f=findTiles(sayText);tiles=f?.length?f:tilesFor(o,sheet.s);$('#tiles').innerHTML=tiles.map((x,i)=>tileHtml(x,i,d,o,sheet.s)).join('');lazyPics()});
+document.addEventListener('input',e=>{if(e.target.id!=='sayt'||sheet?.t!=='log')return;sayText=e.target.value;const o=dayAt,d=dayOf(o),f=findTiles(sayText);tiles=f?.length?f:tilesFor(o,sheet.s);$('#tiles').innerHTML=newTile(sheet.s)+tiles.map((x,i)=>tileHtml(x,i,d,o,sheet.s)).join('');const an=$('#asnew');if(an)an.innerHTML=asNew();lazyPics()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&sheet)closeSheet();
   if(e.key==='Tab'&&sheet){const f=[...document.querySelectorAll('.sheet button,.sheet input,.sheet textarea,.sheet summary')].filter(x=>x.offsetParent&&!x.disabled);if(!f.length)return;const a=document.activeElement;if(e.shiftKey&&(a===f[0]||!f.includes(a))){e.preventDefault();f.at(-1).focus()}else if(!e.shiftKey&&(a===f.at(-1)||!f.includes(a))){e.preventDefault();f[0].focus()}}});
 
@@ -1349,9 +1381,9 @@ function viewWeek(){
 }
 const shopHead=()=>`<header class="split back_"><button class="round" data-tab="week" aria-label="Back to the week">‹</button><h1>Shopping list</h1></header><p class="mute">${off===0?'For this week':off===1?'For next week':'Week of '+fmt(monday(off))}${trips().length&&[0,1,2,3,4,5,6].some(i=>isAway(off*7-nowDay()+i))?', leaving out the days you’re away':''}.</p>`;
 /* ---- Recipes ---- */
-const viewBook=()=>`<header class="split"><h1>Recipes</h1></header><input type="search" id="q" placeholder="Search a dish or an ingredient" value="${esc(query)}" aria-label="Search recipes">
+const viewBook=()=>`<header class="split"><h1>Recipes</h1><button class="pillb" data-act="t_add">+ Add</button></header><input type="search" id="q" placeholder="Search a dish or an ingredient" value="${esc(query)}" aria-label="Search recipes">
   <button class="line2 fill" data-act="t_map"><span><b>What have you got?</b><small>Start from what’s in the fridge</small></span>${ic('next')}</button>
-  <div class="pills scroll" id="cats">${Object.keys(FILTERS).map(f=>`<button data-act="filter" data-v="${f}" aria-pressed="${f===filter}">${f}</button>`).join('')}</div><div id="cards">${cards()}</div><button class="big wide" data-act="y_add">Add your own recipe</button>`;
+  <div class="pills scroll" id="cats">${Object.keys(FILTERS).map(f=>`<button data-act="filter" data-v="${f}" aria-pressed="${f===filter}">${f}</button>`).join('')}</div><div id="cards">${cards()}</div>${sheet?.t==="new"?sheetHtml():""}`;
 const viewMap=()=>`<header class="split back_"><button class="round" data-tab="book" aria-label="Back to recipes">‹</button><h1>What have you got?</h1></header><div id="kmap">${mapArea()}</div>
   <form id="have" class="row"><input type="text" id="haveq" placeholder="Leftover cambozola, half a leek…" aria-label="Type an ingredient you have" autocomplete="off" enterkeyhint="done"><button class="primary">Add</button></form>${fridgeCard()}`;
 /* ---- interface ---- */
@@ -1621,7 +1653,7 @@ const sure=t=>{if(t.dataset.sure)return true;t.dataset.sure=1;t.textContent='Tap
 document.addEventListener('click',e=>{
   const t=e.target.closest('[data-act^=y_]');if(!t)return;const {act,v,id}=t.dataset;
   if(act==='y_cuis'){const s=new Set(prefs.cuis);s.has(v)?s.delete(v):s.add(v);prefs.cuis=[...s];savePrefs();render()}
-  else if(act==='y_add')editOwn();
+  else if(act==='y_add'){sheet=null;editOwn()}
   else if(act==='y_edit')editOwn(cur);
   else if(act==='y_cancel')goUp();
   else if(act==='y_delown'){if(!sure(t))return;own=own.filter(o=>o.id!==draft.id);store.set('own',own);loadOwn();draft=null;tab='you';render()}
